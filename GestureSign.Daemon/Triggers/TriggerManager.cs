@@ -43,8 +43,7 @@ namespace GestureSign.Daemon.Triggers
             AddTrigger(new DesktopEdgeWheelTrigger());
             AddTrigger(new ContinuousGestureTrigger());
             AddTrigger(new TouchPadEdgeTrigger());
-            AddTrigger(new TouchPadEdgeTrigger(GestureSign.Common.Input.Devices.TouchScreen, "TouchScreenEdge", "TouchScreen", 12, 70, 60, 1.2, true));
-            AddTrigger(new TouchPadEdgeTrigger(GestureSign.Common.Input.Devices.Mouse, "TouchScreenEdge", "TouchScreenMouse", 12, 70, 60, 1.2, true));
+            AddTrigger(new TouchScreenEdgeTrigger());
         }
 
         #endregion

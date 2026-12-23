@@ -14,7 +14,7 @@ namespace GestureSign.WinUI;
 public sealed partial class MainWindow
 {
     private enum TouchPadEdgeMarker { None, Horizontal, Vertical }
-    private sealed record TouchPadEdgeZone(string Title, TouchPadEdgeMarker Marker, IReadOnlyList<TouchPadEdgeAction> Actions);
+    private sealed record TouchPadEdgeZone(string Title, TouchPadEdgeMarker Marker, IReadOnlyList<TouchPadEdgeAction> Actions, TouchPadEdgeAction? Inward = null);
     private sealed record TouchPadEdgeAction(string Title, string GestureName, string? DialogTitle = null);
 
     private UIElement BuildTouchPadPageCore()
@@ -137,17 +137,17 @@ public sealed partial class MainWindow
             Text = L("触摸屏边缘", "Touchscreen Edges", "觸控螢幕邊緣", "터치스크린 가장자리"),
             Style = BodyStrongTextBlockStyle
         });
-        panel.Children.Add(NewEdgeMap(TouchScreenEdges(), NewTouchScreenCenter()));
+        panel.Children.Add(NewEdgeMap(TouchScreenEdges(), NewTouchScreenCenter(), rowHeights: [286, 366, 286]));
         return NewCard(panel, new Thickness(14));
     }
 
     private FrameworkElement NewEdgeMap(
-        IReadOnlyList<TouchPadEdgeZone> edges, FrameworkElement center, bool usePhysicalEdgeOrder = false)
+        IReadOnlyList<TouchPadEdgeZone> edges, FrameworkElement center, bool usePhysicalEdgeOrder = false, int[]? rowHeights = null)
     {
         var map = new Grid { ColumnSpacing = 12, RowSpacing = 12 };
         foreach (var width in new[] { 1d, 1.7, 1d })
             map.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width, GridUnitType.Star) });
-        foreach (var height in new[] { 210, 270, 210 })
+        foreach (var height in rowHeights ?? [210, 270, 210])
             map.RowDefinitions.Add(new RowDefinition { Height = new GridLength(height) });
         if (usePhysicalEdgeOrder)
             map.FlowDirection = FlowDirection.LeftToRight;
@@ -218,9 +218,19 @@ public sealed partial class MainWindow
                 content.Children.Add(NewTouchPadGestureButton(item));
         }
 
+        if (zone.Inward is not null)
+        {
+            // Keep the button on the side facing the middle of the screen.
+            var inward = NewTouchPadGestureButton(zone.Inward);
+            if (zone.Inward.GestureName == TouchScreenEdgeBottomInwardGesture)
+                content.Children.Insert(1, inward);
+            else
+                content.Children.Add(inward);
+        }
+
         return new Border
         {
-            Background = TouchPadZoneBrush(zone.Actions.Any(item => GetGlobalTouchPadAction(item.GestureName)?.IsEnabled == true)),
+            Background = TouchPadZoneBrush(zone.Actions.Append(zone.Inward).OfType<TouchPadEdgeAction>().Any(item => GetGlobalTouchPadAction(item.GestureName)?.IsEnabled == true)),
             BorderBrush = BorderBrush(),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
@@ -693,26 +703,29 @@ public sealed partial class MainWindow
                 new(L("点击", "Tap", "點擊", "탭"), TouchScreenEdgeTopGesture),
                 new(L("左滑", "Swipe Left", "左滑", "왼쪽으로 스와이프"), TouchScreenEdgeTopLeftGesture),
                 new(L("右滑", "Swipe Right", "右滑", "오른쪽으로 스와이프"), TouchScreenEdgeTopRightGesture)
-            ]),
+            ], InwardSwipe(TouchScreenEdgeTopInwardGesture)),
             new(L("下边缘", "Bottom Edge", "下邊緣", "아래쪽 가장자리"), TouchPadEdgeMarker.Horizontal,
             [
                 new(L("点击", "Tap", "點擊", "탭"), TouchScreenEdgeBottomGesture),
                 new(L("左滑", "Swipe Left", "左滑", "왼쪽으로 스와이프"), TouchScreenEdgeBottomLeftGesture),
                 new(L("右滑", "Swipe Right", "右滑", "오른쪽으로 스와이프"), TouchScreenEdgeBottomRightGesture)
-            ]),
+            ], InwardSwipe(TouchScreenEdgeBottomInwardGesture)),
             new(L("左边缘", "Left Edge", "左邊緣", "왼쪽 가장자리"), TouchPadEdgeMarker.None,
             [
                 new(L("点击", "Tap", "點擊", "탭"), TouchScreenEdgeLeftGesture),
                 new(L("上滑", "Swipe Up", "上滑", "위로 스와이프"), TouchScreenEdgeLeftUpGesture),
                 new(L("下滑", "Swipe Down", "下滑", "아래로 스와이프"), TouchScreenEdgeLeftDownGesture)
-            ]),
+            ], InwardSwipe(TouchScreenEdgeLeftInwardGesture)),
             new(L("右边缘", "Right Edge", "右邊緣", "오른쪽 가장자리"), TouchPadEdgeMarker.None,
             [
                 new(L("点击", "Tap", "點擊", "탭"), TouchScreenEdgeRightGesture),
                 new(L("上滑", "Swipe Up", "上滑", "위로 스와이프"), TouchScreenEdgeRightUpGesture),
                 new(L("下滑", "Swipe Down", "下滑", "아래로 스와이프"), TouchScreenEdgeRightDownGesture)
-            ])
+            ], InwardSwipe(TouchScreenEdgeRightInwardGesture))
         ];
+
+    private TouchPadEdgeAction InwardSwipe(string gestureName)
+        => new(InwardSwipeText(), gestureName, BuiltInGestureDisplayName(gestureName));
 
     private FrameworkElement NewTouchPadEdgeMarker(TouchPadEdgeMarker marker)
     {

@@ -305,7 +305,7 @@ public sealed partial class MainWindow
         yield return ("options", L("配置文件", "Configuration files", "設定檔", "구성 파일"), "设置 备份 恢复 配置 backup restore export config import", "configuration");
         yield return ("options", T("检查更新", "Check for updates"), "更新 update version", "updates");
         yield return ("touchpad", L("触控板边缘", "Touchpad Edges", "觸控板邊緣", "터치패드 가장자리"), "触控板 边缘 上滑 下滑 touchpad edge", "touchpad-map");
-        yield return ("touchpad", L("触摸屏边缘", "Touchscreen Edges", "觸控螢幕邊緣", "터치스크린 가장자리"), "触摸屏 边缘 触控屏 touchscreen edge", "touchscreen-map");
+        yield return ("touchpad", L("触摸屏边缘", "Touchscreen Edges", "觸控螢幕邊緣", "터치스크린 가장자리"), "触摸屏 边缘 触控屏 向内滑动 touchscreen edge swipe inward", "touchscreen-map");
         yield return ("touchpad", T("桌面边缘鼠标滚轮", "Desktop edge mouse wheel"), "桌面 鼠标 滚轮 滑鼠 mouse wheel desktop scroll", "desktop-wheel-map");
         yield return ("touchpad", "TipTap", "触控板 轻点 tap", "tiptap");
         yield return ("about", T("导出诊断包", "Export diagnostics"), "日志 诊断 导出 触控 触摸 输入 键盘 diagnostic log report", "export-diagnostics");

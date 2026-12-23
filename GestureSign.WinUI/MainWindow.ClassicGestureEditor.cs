@@ -317,7 +317,7 @@ public sealed partial class MainWindow
             {
                 name = gestureNameInput.Text.Trim();
                 if (name.Length == 0) name = gestureNameInput.PlaceholderText;
-                if (Enumerable.Range(1, 36).Any(index =>
+                if (Enumerable.Range(1, 40).Any(index =>
                         string.Equals(BuiltInGestureNameFromIndex(index), name, StringComparison.OrdinalIgnoreCase)))
                     name += " 2";
             }

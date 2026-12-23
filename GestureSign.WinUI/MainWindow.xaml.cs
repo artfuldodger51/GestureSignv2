@@ -99,6 +99,10 @@ public sealed partial class MainWindow : Window
     private const string TouchScreenEdgeLeftDownGesture = "TouchScreenEdge.Left.Down";
     private const string TouchScreenEdgeRightUpGesture = "TouchScreenEdge.Right.Up";
     private const string TouchScreenEdgeRightDownGesture = "TouchScreenEdge.Right.Down";
+    private const string TouchScreenEdgeTopInwardGesture = "TouchScreenEdge.Top.Down";
+    private const string TouchScreenEdgeBottomInwardGesture = "TouchScreenEdge.Bottom.Up";
+    private const string TouchScreenEdgeLeftInwardGesture = "TouchScreenEdge.Left.Right";
+    private const string TouchScreenEdgeRightInwardGesture = "TouchScreenEdge.Right.Left";
     private static readonly string SystemUiCultureName = Windows.System.UserProfile.GlobalizationPreferences.Languages.FirstOrDefault() ?? CultureInfo.InstalledUICulture.Name;
 
     private LegacyDataStore _legacyData;
@@ -4762,13 +4766,16 @@ public sealed partial class MainWindow : Window
         Point end;
         if (direction.Equals("Left", StringComparison.OrdinalIgnoreCase) || direction.Equals("Right", StringComparison.OrdinalIgnoreCase))
         {
-            var y = edge.Equals("Bottom", StringComparison.OrdinalIgnoreCase) ? bottom - 15 : top + 15;
+            // A horizontal arrow at the left or right edge is an inward swipe.
+            var y = edge.Equals("Bottom", StringComparison.OrdinalIgnoreCase) ? bottom - 15
+                : edge.Equals("Top", StringComparison.OrdinalIgnoreCase) ? top + 15 : midY;
             start = direction.Equals("Left", StringComparison.OrdinalIgnoreCase) ? new Point(right - 22, y) : new Point(left + 22, y);
             end = direction.Equals("Left", StringComparison.OrdinalIgnoreCase) ? new Point(left + 22, y) : new Point(right - 22, y);
         }
         else
         {
-            var x = edge.Equals("Right", StringComparison.OrdinalIgnoreCase) ? right - 15 : left + 15;
+            var x = edge.Equals("Right", StringComparison.OrdinalIgnoreCase) ? right - 15
+                : edge.Equals("Left", StringComparison.OrdinalIgnoreCase) ? left + 15 : midX;
             start = direction.Equals("Up", StringComparison.OrdinalIgnoreCase) ? new Point(x, bottom - 16) : new Point(x, top + 16);
             end = direction.Equals("Up", StringComparison.OrdinalIgnoreCase) ? new Point(x, top + 16) : new Point(x, bottom - 16);
         }

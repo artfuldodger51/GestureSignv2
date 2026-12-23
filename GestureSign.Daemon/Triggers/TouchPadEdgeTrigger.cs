@@ -27,44 +27,27 @@ namespace GestureSign.Daemon.Triggers
         public const string RightUpGestureName = "TouchPadEdge.Right.Up";
         public const string RightDownGestureName = "TouchPadEdge.Right.Down";
 
-        private const int EdgePercent = 8;
         private const int MaxTapTravel = 35;
         private const int MinSwipeTravel = 90;
         private const int ContinuousActionStep = 36;
-        private const int CaptionButtonWidth = 180;
-        private const int CaptionButtonHeight = 72;
         private readonly Devices _sourceDevice;
         private readonly string _gesturePrefix;
         private readonly string _logPrefix;
-        private readonly int _edgePercent;
         private readonly int _maxTapTravel;
         private readonly int _minSwipeTravel;
         private readonly double _swipeDominanceRatio;
-        private readonly bool _allowCornerEdges;
         private PendingEdgeTrigger _pendingEdgeTrigger;
         private Point? _continuousActionAnchor;
         private bool _continuousActionFired;
 
         public TouchPadEdgeTrigger()
-            : this(Devices.TouchPad, "TouchPadEdge", "TouchPad", EdgePercent, MaxTapTravel, MinSwipeTravel, 1.5, false)
         {
-        }
-
-        public TouchPadEdgeTrigger(Devices sourceDevice, string gesturePrefix, string logPrefix)
-            : this(sourceDevice, gesturePrefix, logPrefix, EdgePercent, MaxTapTravel, MinSwipeTravel, 1.5, false)
-        {
-        }
-
-        public TouchPadEdgeTrigger(Devices sourceDevice, string gesturePrefix, string logPrefix, int edgePercent, int maxTapTravel, int minSwipeTravel, double swipeDominanceRatio, bool allowCornerEdges)
-        {
-            _sourceDevice = sourceDevice;
-            _gesturePrefix = gesturePrefix;
-            _logPrefix = logPrefix;
-            _edgePercent = edgePercent;
-            _maxTapTravel = maxTapTravel;
-            _minSwipeTravel = minSwipeTravel;
-            _swipeDominanceRatio = swipeDominanceRatio;
-            _allowCornerEdges = allowCornerEdges;
+            _sourceDevice = Devices.TouchPad;
+            _gesturePrefix = "TouchPadEdge";
+            _logPrefix = "TouchPad";
+            _maxTapTravel = MaxTapTravel;
+            _minSwipeTravel = MinSwipeTravel;
+            _swipeDominanceRatio = 1.5;
             PointCapture.Instance.CaptureStarted += PointCapture_CaptureStarted;
             PointCapture.Instance.PointCaptured += PointCapture_PointCaptured;
             PointCapture.Instance.BeforePointsCaptured += PointCapture_BeforePointsCaptured;
@@ -102,8 +85,8 @@ namespace GestureSign.Daemon.Triggers
             _pendingEdgeTrigger = new PendingEdgeTrigger(edge.Value, e.FirstCapturedPoints.FirstOrDefault());
             e.Cancel = false;
             e.ForceCapture = true;
-            e.SuppressPointerMotion = _sourceDevice == Devices.TouchPad;
-            e.SuppressNativeEdgeClick = _sourceDevice == Devices.TouchPad &&
+            e.SuppressPointerMotion = true;
+            e.SuppressNativeEdgeClick =
                 ApplicationManager.Instance.GetRecognizedDefinedAction(GetTapGestureName(edge.Value))?.Any() == true;
             e.RequiredContactCount = 1;
             e.BlockTouchInputThreshold = 0;
@@ -164,7 +147,7 @@ namespace GestureSign.Daemon.Triggers
             Logging.LogMessage($"{_logPrefix} edge action fired continuously. Edge={gestureName}, Steps={fireCount}");
         }
 
-        private static bool IsContinuousEdgeAction(IAction action, bool isVerticalEdge)
+        internal static bool IsContinuousEdgeAction(IAction action, bool isVerticalEdge)
         {
             if (action?.Commands == null)
                 return false;
@@ -307,7 +290,7 @@ namespace GestureSign.Daemon.Triggers
             // A touchpad edge action is a single-contact gesture. Without an
             // accepted edge capture, one finger of a multi-contact gesture
             // must not be eligible on its own at release.
-            if (_sourceDevice == Devices.TouchPad && (capture.Points.Count != 1 || capture.TouchPadHadMultipleContacts))
+            if (capture.Points.Count != 1 || capture.TouchPadHadMultipleContacts)
                 return null;
 
             var points = capture.Points[0];
@@ -323,7 +306,7 @@ namespace GestureSign.Daemon.Triggers
 
             var x = start.X - bounds.Left;
             var y = start.Y - bounds.Top;
-            var percent = _sourceDevice == Devices.TouchPad ? Math.Clamp(GestureSign.Foundation.Configuration.AccessibilitySettings.Current.TouchpadEdgePercent, 3, 20) : _edgePercent;
+            var percent = Math.Clamp(GestureSign.Foundation.Configuration.AccessibilitySettings.Current.TouchpadEdgePercent, 3, 20);
             var edgeWidth = Math.Max(1, bounds.Width * percent / 100);
             var edgeHeight = Math.Max(1, bounds.Height * percent / 100);
 
@@ -331,12 +314,6 @@ namespace GestureSign.Daemon.Triggers
             var bottom = y >= bounds.Height - edgeHeight;
             var left = x <= edgeWidth;
             var right = x >= bounds.Width - edgeWidth;
-
-            if ((_sourceDevice == Devices.TouchScreen || _sourceDevice == Devices.Mouse) && IsCaptionButtonRegion(bounds, x, y))
-            {
-                Logging.LogMessage($"{_logPrefix} edge capture ignored. Reason=CaptionButtonRegion, Point={FormatPoint(start)}");
-                return null;
-            }
 
             if (top && !left && !right)
                 return Edge.Top;
@@ -346,18 +323,6 @@ namespace GestureSign.Daemon.Triggers
                 return Edge.Left;
             if (right && !top && !bottom)
                 return Edge.Right;
-
-            if (_allowCornerEdges)
-            {
-                if (top && left)
-                    return y <= x ? Edge.Top : Edge.Left;
-                if (top && right)
-                    return y <= bounds.Width - x ? Edge.Top : Edge.Right;
-                if (bottom && left)
-                    return bounds.Height - y <= x ? Edge.Bottom : Edge.Left;
-                if (bottom && right)
-                    return bounds.Height - y <= bounds.Width - x ? Edge.Bottom : Edge.Right;
-            }
 
             return null;
         }
@@ -448,12 +413,6 @@ namespace GestureSign.Daemon.Triggers
         private static string FormatPoint(Point point)
         {
             return $"{point.X},{point.Y}";
-        }
-
-        private static bool IsCaptionButtonRegion(Rectangle bounds, int x, int y)
-        {
-            return y <= CaptionButtonHeight &&
-                   (x <= CaptionButtonWidth || x >= bounds.Width - CaptionButtonWidth);
         }
 
         private enum Edge

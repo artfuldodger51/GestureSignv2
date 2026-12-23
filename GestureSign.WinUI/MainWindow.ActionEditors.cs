@@ -463,6 +463,7 @@ public sealed partial class MainWindow
 
         AddGroup(BuiltInGestureDisplayNameFromIndex(0));
         AddBuiltInGestures(1, 24);
+        AddBuiltInGestures(37, 40);
         AddGroup(L("选择 TipTap 触发方式", "Choose a TipTap trigger", "選擇 TipTap 觸發方式", "TipTap 트리거 선택"));
         AddBuiltInGestures(25, 36);
 
@@ -622,8 +623,18 @@ public sealed partial class MainWindow
             34 => L("按住 3 指 · 右侧 TipTap", "Hold 3 · right TipTap", "按住 3 指 · 右侧 TipTap", "3개 유지 · right TipTap"),
             35 => L("按住 3 指 · 上方 TipTap", "Hold 3 · up TipTap", "按住 3 指 · 上方 TipTap", "3개 유지 · up TipTap"),
             36 => L("按住 3 指 · 下方 TipTap", "Hold 3 · down TipTap", "按住 3 指 · 下方 TipTap", "3개 유지 · down TipTap"),
+            37 => InwardSwipeDisplayName(L("上边缘", "Top Edge", "上邊緣", "위쪽 가장자리")),
+            38 => InwardSwipeDisplayName(L("下边缘", "Bottom Edge", "下邊緣", "아래쪽 가장자리")),
+            39 => InwardSwipeDisplayName(L("左边缘", "Left Edge", "左邊緣", "왼쪽 가장자리")),
+            40 => InwardSwipeDisplayName(L("右边缘", "Right Edge", "右邊緣", "오른쪽 가장자리")),
             _ => fallback
         };
+
+    private string InwardSwipeDisplayName(string edge)
+        => $"{L("触摸屏", "Touchscreen", "觸控螢幕", "터치스크린")} · {edge} · {InwardSwipeText()}";
+
+    private string InwardSwipeText()
+        => L("向内滑动", "Swipe Inward", "向內滑動", "안쪽으로 스와이프");
 
     private static int BuiltInGestureIndex(string gestureName)
         => gestureName switch
@@ -664,6 +675,10 @@ public sealed partial class MainWindow
             "TouchPadTipTap.Hold3.Right" => 34,
             "TouchPadTipTap.Hold3.Up" => 35,
             "TouchPadTipTap.Hold3.Down" => 36,
+            TouchScreenEdgeTopInwardGesture => 37,
+            TouchScreenEdgeBottomInwardGesture => 38,
+            TouchScreenEdgeLeftInwardGesture => 39,
+            TouchScreenEdgeRightInwardGesture => 40,
             _ => 0
         };
 
@@ -706,6 +721,10 @@ public sealed partial class MainWindow
             34 => "TouchPadTipTap.Hold3.Right",
             35 => "TouchPadTipTap.Hold3.Up",
             36 => "TouchPadTipTap.Hold3.Down",
+            37 => TouchScreenEdgeTopInwardGesture,
+            38 => TouchScreenEdgeBottomInwardGesture,
+            39 => TouchScreenEdgeLeftInwardGesture,
+            40 => TouchScreenEdgeRightInwardGesture,
             _ => string.Empty
         };
 

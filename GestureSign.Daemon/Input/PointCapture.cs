@@ -425,19 +425,26 @@ namespace GestureSign.Daemon.Input
             // Keeping the old post-execution hint would make the label appear after release.
         }
 
+        /// <summary>Names the touchscreen edge swipe being drawn, if any, so its action name can be shown.</summary>
+        internal Func<IReadOnlyList<List<Point>>, (string GestureName, IAction Action)> TouchScreenEdgePreview { get; set; }
+
         private void ShowLiveGestureHintIfMatched(List<List<Point>> points)
         {
             if (Mode == CaptureMode.Training || points == null || points.Count == 0)
                 return;
 
-            var gestureName = PreviewActionGestureName(points);
-            if (string.IsNullOrWhiteSpace(gestureName))
+            var (gestureName, action) = TouchScreenEdgePreview?.Invoke(points) ?? default;
+            if (action == null)
             {
-                HandleLiveGestureMismatch(points);
-                return;
-            }
+                gestureName = PreviewActionGestureName(points);
+                if (string.IsNullOrWhiteSpace(gestureName))
+                {
+                    HandleLiveGestureMismatch(points);
+                    return;
+                }
 
-            var action = ApplicationManager.Instance.GetRecognizedDefinedAction(gestureName)?.FirstOrDefault();
+                action = ApplicationManager.Instance.GetRecognizedDefinedAction(gestureName)?.FirstOrDefault();
+            }
             if (action == null || string.IsNullOrWhiteSpace(action.Name))
             {
                 HandleLiveGestureMismatch(points);
@@ -1417,7 +1424,9 @@ namespace GestureSign.Daemon.Input
                 }
             }
 
-            if (string.IsNullOrWhiteSpace(_captureSession.FallbackGestureName))
+            // Edge swipes run from their own trigger and never as a fallback here.
+            if (string.IsNullOrWhiteSpace(_captureSession.FallbackGestureName) ||
+                _captureSession.FallbackGestureName.StartsWith("TouchScreenEdge.", StringComparison.OrdinalIgnoreCase))
                 return recognizedGestureName;
 
             if (!string.IsNullOrWhiteSpace(recognizedGestureName) &&

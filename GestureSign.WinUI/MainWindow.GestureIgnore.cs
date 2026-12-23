@@ -36,9 +36,10 @@ public sealed partial class MainWindow
                         from edge in new[] { "Top", "Bottom", "Left", "Right" }
                         from suffix in edge is "Top" or "Bottom" ? new[] { "", ".Left", ".Right" } : new[] { "", ".Up", ".Down" }
                         select prefix + "." + edge + suffix;
+        var inwardNames = Enumerable.Range(37, 4).Select(BuiltInGestureNameFromIndex);
         var names = _legacyData.Gestures.Select(g => g.Name)
             .Concat(_legacyData.Applications.SelectMany(a => a.Actions).Select(a => a.GestureName))
-            .Concat(edgeNames).Append(app?.IgnoredGesture ?? "")
+            .Concat(edgeNames).Concat(inwardNames).Append(app?.IgnoredGesture ?? "")
             .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(n => n).ToArray();
         foreach (var name in names) gestures.Items.Add(new ComboBoxItem { Content = BuiltInGestureDisplayName(name), Tag = name });
         gestures.SelectedIndex = app == null ? 0 : Math.Max(0, Array.FindIndex(names, n => string.Equals(n, app.IgnoredGesture, StringComparison.OrdinalIgnoreCase)));

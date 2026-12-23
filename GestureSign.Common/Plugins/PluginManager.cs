@@ -150,7 +150,7 @@ namespace GestureSign.Common.Plugins
 
                         var requiresActivation = executableAction.ActivateWindow == null && pluginInfo.Plugin.ActivateWindowDefault ||
                                                  executableAction.ActivateWindow.GetValueOrDefault();
-                        if (requiresActivation && !ActivateTargetWindow(target))
+                        if (requiresActivation && !ActivateTargetWindow(target) && !CanRunOverShellPanel(executableAction))
                         {
                             // Never inject into an unrelated foreground window or
                             // click page content as an activation fallback.
@@ -191,6 +191,28 @@ namespace GestureSign.Common.Plugins
             }
         }
 
+        /// <summary>
+        /// A swipe from the screen edge can also open one of Windows' own panels,
+        /// which may keep the foreground. That must not swallow the user's action;
+        /// any other window still blocks it.
+        /// </summary>
+        private static bool CanRunOverShellPanel(IAction action)
+        {
+            if (action.GestureName?.StartsWith("TouchScreenEdge.", StringComparison.OrdinalIgnoreCase) != true)
+                return false;
+
+            var foreground = SystemWindow.ForegroundWindow;
+            if (foreground == null || foreground.HWnd == IntPtr.Zero)
+                return true;
+            string className;
+            try { className = foreground.ClassName; }
+            catch { return false; }
+            var isPanel = className is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "Windows.UI.Core.CoreWindow"
+                or "ControlCenterWindow" or "XamlExplorerHostIslandWindow" or "Progman" or "WorkerW";
+            Logging.LogMessage($"TouchScreen edge action without target activation. ForegroundClass={className}, Allowed={isPanel}");
+            return isPanel;
+        }
+
         private static bool ActivateTargetWindow(SystemWindow target)
         {
             if (target == null || target.HWnd == IntPtr.Zero)
@@ -218,7 +240,7 @@ namespace GestureSign.Common.Plugins
 
             var finalForeground = SystemWindow.ForegroundWindow;
             var success = finalForeground != null && finalForeground.HWnd == activationTarget.HWnd;
-            Logging.LogMessage($"Gesture target activation {(success ? "completed" : "failed")}. TargetHwnd={target.HWnd}, ActivationHwnd={activationTarget.HWnd}, ForegroundHwnd={finalForeground?.HWnd}, Activated={activated}");
+            Logging.LogMessage($"Gesture target activation {(success ? "completed" : "failed")}. TargetHwnd={target.HWnd}, TargetClass={activationTarget.ClassName}, ActivationHwnd={activationTarget.HWnd}, ForegroundHwnd={finalForeground?.HWnd}, Activated={activated}");
             return success;
         }
 

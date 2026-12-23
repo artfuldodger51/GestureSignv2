@@ -54,7 +54,7 @@ The app hides the title bar and window border in big-screen mode. This screensho
 
 - WinUI 3 interface with Windows 11 rounded corners, Mica styling, and light / dark theme support.
 - Touchpad, touchscreen, and mouse gestures with gesture trails and thumbnail previews.
-- Edge Interaction page for touchpad and touchscreen edge taps and edge swipes.
+- Edge Interaction page for touchpad and touchscreen edge taps and edge swipes, including inward swipes from each touchscreen edge.
 - Edge gestures can also be added to regular app groups; app-specific actions take priority and fall back to global actions when no executable app action is found.
 - Per-app actions with matching by executable, window class, title, and groups.
 - Common commands such as hotkeys, browser actions, window actions, media controls, system operations, file launching, volume, brightness, and command execution.
@@ -119,7 +119,7 @@ If an app already has system-level or built-in gestures, such as Windows 11 touc
 - Ignore: Exclude apps, windows, or matching rules from gesture recognition.
 - Gestures: View, import, export, retrain, and organize the gesture library.
 - Action Library: Browse and reuse saved actions.
-- Edge Interaction: Configure taps and swipes along all four edges of the touchpad and touchscreen, plus touchpad TipTap actions: hold one, two, or three fingers and tap with another finger to the left, right, above, or below the held finger group. Each of the 12 combinations can have its own action, and repeated taps are supported.
+- Edge Interaction: Configure taps and swipes along all four edges of the touchpad and touchscreen, and swipes inward from each touchscreen edge, plus touchpad TipTap actions: hold one, two, or three fingers and tap with another finger to the left, right, above, or below the held finger group. Each of the 12 combinations can have its own action, and repeated taps are supported.
 - Options: Adjust trails, input devices, fullscreen exclusions and startup behavior.
 - About: View the version, project links, logs, and maintenance information.
 

@@ -33,6 +33,7 @@ namespace GestureSign.Common.Applications
         private SystemWindow _recentClashPartyWindow;
         private DateTime _recentClashPartyWindowUtc;
         private SystemWindow _lastObservedForegroundWindow;
+        private SystemWindow _captureForegroundWindow;
         private const int ClashPartyTargetGraceMilliseconds = 3000;
         private static readonly string[] BrowserExecutableAliases =
         {
@@ -121,6 +122,7 @@ namespace GestureSign.Common.Applications
                 }
             }
 
+            _captureForegroundWindow = SystemWindow.ForegroundWindow;
             CaptureWindow = ResolveCaptureWindow(pointCapture, e.FirstCapturedPoints.FirstOrDefault());
             _recognizedApplication = GetApplicationFromWindow(CaptureWindow);
 
@@ -392,6 +394,55 @@ namespace GestureSign.Common.Applications
                 _recognizedApplication = apps;
             }
             return actions;
+        }
+
+        /// <summary>
+        /// Touchscreen edge gestures act on the application in use. The window
+        /// further inside the screen is used only when no application is active.
+        /// </summary>
+        public SystemWindow GetTouchScreenEdgeTarget(Point pointInsideScreen)
+        {
+            var foreground = SystemWindow.ForegroundWindow;
+            if (CanReceiveActivation(foreground))
+                return foreground;
+            var hit = GetWindowFromPoint(pointInsideScreen);
+            hit = hit?.TopLevelWindow ?? hit;
+            return CanReceiveActivation(hit) ? hit : SystemWindow.DesktopWindow;
+        }
+
+        /// <summary>
+        /// Looks up the actions of several edge gestures for one target without
+        /// changing the target of the capture in progress.
+        /// </summary>
+        public Dictionary<string, List<IAction>> PrepareTouchScreenEdge(SystemWindow target, IEnumerable<string> gestureNames, out IApplication[] applications)
+        {
+            var result = new Dictionary<string, List<IAction>>(StringComparer.OrdinalIgnoreCase);
+            var apps = applications = GetApplicationFromWindow(target);
+            if (apps.Any(a => a is IgnoredApp && a.IsEnabled) ||
+                ((AppConfig.IgnoreFullScreen || AppConfig.IgnoreFullScreenVideo) && IsFullScreenWindow(target)))
+                return result;
+
+            var captureWindow = CaptureWindow;
+            // Rules that ignore one gesture are matched against CaptureWindow.
+            CaptureWindow = target;
+            try
+            {
+                foreach (var name in gestureNames)
+                {
+                    var actions = GetDefinedActionForInput(name, apps, true, Devices.TouchScreen, ManagedWinapi.Hooks.MouseActions.None)
+                        .Where(a => (a.IgnoredDevices & Devices.TouchScreen) == 0).ToList();
+                    if (actions.Count != 0)
+                        result[name] = actions;
+                }
+            }
+            finally { CaptureWindow = captureWindow; }
+            return result;
+        }
+
+        public void UseCaptureTarget(SystemWindow target, IApplication[] applications)
+        {
+            CaptureWindow = target;
+            _recognizedApplication = applications;
         }
 
         public void ObserveForegroundWindow(SystemWindow window)
@@ -850,6 +901,18 @@ namespace GestureSign.Common.Applications
                 }
             }
 
+            // Screen edges are covered by the taskbar and by Windows' own edge
+            // strips. They can never become the foreground window, so an action
+            // targeting them would be recognized and then silently skipped.
+            if (pointCapture.SourceDevice == Devices.TouchScreen &&
+                !CanReceiveActivation(pointWindow) &&
+                !HasWindowClassRule(pointWindow) &&
+                CanReceiveActivation(_captureForegroundWindow))
+            {
+                Logging.LogMessage($"Gesture capture target corrected. Reason=TouchScreenUnactivatableHit, PointHwnd={pointWindow?.HWnd}, PointClass={pointWindow?.ClassName}, ForegroundHwnd={_captureForegroundWindow.HWnd}");
+                return _captureForegroundWindow;
+            }
+
             // Clash Party can expose a click-through/elevated Electron surface to a
             // normal mouse-hook process, making WindowFromPoint report Progman even
             // while Clash Party is the active window. Keep this fallback deliberately
@@ -881,6 +944,35 @@ namespace GestureSign.Common.Applications
             }
 
             return pointWindow;
+        }
+
+        private static bool CanReceiveActivation(SystemWindow window)
+        {
+            if (window == null || window.HWnd == IntPtr.Zero)
+                return false;
+
+            try
+            {
+                var topLevel = window.TopLevelWindow ?? window;
+                var className = topLevel.ClassName ?? string.Empty;
+                return !string.Equals(className, "Shell_TrayWnd", StringComparison.OrdinalIgnoreCase) &&
+                       !string.Equals(className, "Shell_SecondaryTrayWnd", StringComparison.OrdinalIgnoreCase) &&
+                       !className.StartsWith("EdgeUi", StringComparison.OrdinalIgnoreCase) &&
+                       (topLevel.ExtendedStyle & WindowExStyleFlags.NOACTIVATE) == 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // A rule written for the taskbar itself still wins over the correction above.
+        private bool HasWindowClassRule(SystemWindow window)
+        {
+            var className = window?.ClassName;
+            return !string.IsNullOrEmpty(className) && Applications.Any(a => a.IsEnabled && !(a is GlobalApp) &&
+                a.MatchUsing == MatchUsing.WindowClass &&
+                string.Equals(a.MatchString, className, StringComparison.OrdinalIgnoreCase));
         }
 
         private static SystemWindow SelectTouchPadTarget(SystemWindow pointerTarget, SystemWindow foreground)
