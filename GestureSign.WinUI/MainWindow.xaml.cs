@@ -5957,21 +5957,23 @@ public sealed partial class MainWindow : Window
         return NewSettingRow(L("触控笔按钮", "Pen buttons", "觸控筆按鈕", "펜 버튼"), null, panel);
     }
 
-    private StackPanel NewEdgeSizeEditor(int maximum, string keyPrefix, string keySuffix, int left, int top, int right, int bottom, string? hiddenSide = null)
+    private Grid NewEdgeSizeEditor(int maximum, string keyPrefix, string keySuffix, int left, int top, int right, int bottom, string? hiddenSide = null)
     {
-        var panel = new StackPanel
+        // Two per row, so that every box is wide enough for its number next to
+        // the clear and step buttons shown while editing.
+        var panel = new Grid { ColumnSpacing = 10, RowSpacing = 10 };
+        for (var index = 0; index < 2; index++)
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 10,
-            VerticalAlignment = VerticalAlignment.Center
-        };
+            panel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
 
         void AddSide(string label, string side, int value)
         {
             if (side == hiddenSide)
                 return;
             var key = keyPrefix + side + keySuffix;
-            var item = new StackPanel { Spacing = 4, Width = 82 };
+            var item = new StackPanel { Spacing = 4, Width = 140 };
             item.Children.Add(new TextBlock
             {
                 Text = label,
@@ -6000,6 +6002,8 @@ public sealed partial class MainWindow : Window
                 UpdateOptionAndReload(key, size.ToString(CultureInfo.InvariantCulture));
             };
             item.Children.Add(input);
+            Grid.SetColumn(item, panel.Children.Count % 2);
+            Grid.SetRow(item, panel.Children.Count / 2);
             panel.Children.Add(item);
         }
 
