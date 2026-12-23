@@ -3,7 +3,7 @@ param(
     [string]$Path,
 
     [Parameter(Mandatory = $true)]
-    [ValidateSet("x64", "ARM64")]
+    [ValidateSet("x64")]
     [string]$Architecture
 )
 
@@ -32,7 +32,7 @@ finally {
     $stream.Dispose()
 }
 
-$expectedMachine = if ($Architecture -eq "x64") { 0x8664 } else { 0xAA64 }
+$expectedMachine = 0x8664
 if ($actualMachine -ne $expectedMachine) {
     throw ("PE architecture mismatch. Package={0}, Expected=0x{1:X4}, Actual=0x{2:X4}, File={3}" -f $Architecture, $expectedMachine, $actualMachine, $resolvedPath)
 }

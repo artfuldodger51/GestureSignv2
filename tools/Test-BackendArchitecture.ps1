@@ -1,14 +1,14 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$PackagePath,
-    [Parameter(Mandatory=$true)][ValidateSet('x64','ARM64')][string]$Architecture
+    [Parameter(Mandatory=$true)][ValidateSet('x64')][string]$Architecture
 )
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath $PackagePath).Path
 $backend = Join-Path $root 'Backend'
 if (!(Test-Path -LiteralPath $backend -PathType Container)) { $backend = $root }
 # Check managed libraries too: checking only the native apphost misses mixed
-# project-reference outputs, which prevent an ARM64 daemon from loading.
+# project-reference outputs, which prevent the daemon from loading.
 $names = @('GestureSignV2Daemon.exe','GestureSignV2Daemon.dll','GestureSign.Common.dll',
     'GestureSign.Foundation.dll','GestureSign.CorePlugins.dll',
     'GestureSign.PointPatterns.dll','ManagedWinapi.dll','WindowsInput.dll',

@@ -85,22 +85,8 @@ jobs:
         run: |
           dotnet run --project tests/GestureSign.MultiTouchDrawingTests -c Release -- .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Compile ARM64 daemon and WinUI
-        run: |
-          dotnet restore GestureSign.Daemon/GestureSign.Daemon.csproj -p:RuntimeIdentifier=win-arm64 -p:RestoreLockedMode=false
-          dotnet restore GestureSign.WinUI/GestureSign.WinUI.csproj -p:RuntimeIdentifier=win-arm64 -p:RestoreLockedMode=false
-          dotnet build GestureSign.Daemon/GestureSign.Daemon.csproj -c Release --no-restore -p:Platform=ARM64 -p:PlatformTarget=ARM64 -p:RuntimeIdentifier=win-arm64 -warnaserror *> daemon-arm64-build.log
-          if ($LASTEXITCODE -ne 0) { Get-Content daemon-arm64-build.log; exit $LASTEXITCODE }
-          dotnet build GestureSign.WinUI/GestureSign.WinUI.csproj -c Release --no-restore -p:Platform=ARM64 -p:PlatformTarget=ARM64 -p:RuntimeIdentifier=win-arm64 -warnaserror *> winui-arm64-build.log
-          if ($LASTEXITCODE -ne 0) { Get-Content winui-arm64-build.log; exit $LASTEXITCODE }
-      - name: Verify ARM64 backend dependency architecture
-        shell: pwsh
-        run: ./tools/Test-BackendArchitecture.ps1 -PackagePath ./GestureSign.Daemon/bin/ARM64/Release/net11.0-windows10.0.19041.0/win-arm64 -Architecture ARM64
       - name: Enforce warning baseline
         shell: pwsh
-        # ARM64 reference-assembly diagnostics (CS8012) depend on the SDK's
-        # cross-target restore graph; the supported warning gate is the clean
-        # x64 solution build above.
         run: ./tools/Test-WarningBaseline.ps1 -LogPath solution-build.log
       - name: Build portable payload
         shell: pwsh

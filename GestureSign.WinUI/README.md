@@ -1,6 +1,6 @@
 # GestureSign.WinUI
 
-GestureSign V2 的 WinUI 3 设置前端，目标框架为 .NET 11，支持 x64 / ARM64 架构。
+GestureSign V2 的 WinUI 3 设置前端，目标框架为 .NET 11，支持 x64 架构。
 
 请从仓库根目录使用统一解决方案构建：
 

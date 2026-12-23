@@ -5468,10 +5468,9 @@ public sealed partial class MainWindow : Window
     {
         var msiInstallation = IsMsiInstallation();
         var versionText = latest.TagName.TrimStart('v', 'V');
-        var architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
         var assetName = msiInstallation
-            ? $"GestureSign-V2-{versionText}-{architecture}.msi"
-            : $"GestureSign-V2-{versionText}-{architecture}-portable.zip";
+            ? $"GestureSign-V2-{versionText}-x64.msi"
+            : $"GestureSign-V2-{versionText}-x64-portable.zip";
         var assetUri = GitHubUpdateService.GetAssetUri(latest, assetName);
         var updateDirectory = Path.Combine(Path.GetTempPath(), "GestureSign-V2-Updates");
         Directory.CreateDirectory(updateDirectory);

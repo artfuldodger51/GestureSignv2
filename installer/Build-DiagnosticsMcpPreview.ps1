@@ -8,8 +8,8 @@ $output = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$checksums = foreach ($arch in 'x64', 'arm64') {
-    $platform = if ($arch -eq 'arm64') { 'ARM64' } else { 'x64' }
+$checksums = foreach ($arch in 'x64') {
+    $platform = 'x64'
     $payload = Join-Path $output "payload-$arch"
     $zip = Join-Path $output "GestureSign-Diagnostics-MCP-$version-preview-win-$arch.zip"
     if ((Test-Path -LiteralPath $payload) -or (Test-Path -LiteralPath $zip)) {

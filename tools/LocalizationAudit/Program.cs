@@ -156,7 +156,7 @@ foreach (var culture in cultures)
 }
 Dictionary<string, byte[]> EmbeddedResources(string path, string? bundledAssembly = null)
 {
-    // Read metadata without executing the payload so the x64 audit can check ARM64 too.
+    // Read metadata without executing the payload.
     using var stream = File.OpenRead(path);
     using var host = new PEReader(stream, PEStreamOptions.LeaveOpen);
     using var bundle = !host.HasMetadata && bundledAssembly is not null

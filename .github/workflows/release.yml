@@ -57,12 +57,8 @@ jobs:
   build:
     needs: version
     runs-on: windows-latest
-    strategy:
-      matrix:
-        architecture: [x64, arm64]
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      ARCHITECTURE: ${{ matrix.architecture }}
     defaults:
       run:
         shell: pwsh
@@ -77,17 +73,16 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           ./tools/Set-ProductVersion.ps1 -Version $env:VERSION
-          $name = "GestureSign-V2-$env:VERSION-$env:ARCHITECTURE"
-          $payload = "$PWD/publish/$env:ARCHITECTURE"
+          $name = "GestureSign-V2-$env:VERSION-x64"
+          $payload = "$PWD/publish/x64"
           New-Item -ItemType Directory -Force release | Out-Null
-          ./installer/Build-GestureSignV2-Msi.ps1 -Architecture $env:ARCHITECTURE -PackageVersion $env:VERSION -PublishDir $payload -OutputMsi "$PWD/release/$name.msi"
+          ./installer/Build-GestureSignV2-Msi.ps1 -PackageVersion $env:VERSION -PublishDir $payload -OutputMsi "$PWD/release/$name.msi"
           foreach ($exe in 'GestureSignV2.WinUI.exe', 'Backend/GestureSignV2Daemon.exe') {
             $found = (Get-Item "$payload/$exe").VersionInfo.FileVersion
             if ($found -ne "$env:VERSION.0") { throw "$exe reports $found instead of $env:VERSION.0" }
           }
           [IO.Compression.ZipFile]::CreateFromDirectory($payload, "$PWD/release/$name-portable.zip")
       - name: Install and uninstall the MSI
-        if: matrix.architecture == 'x64'
         run: |
           $ErrorActionPreference = 'Stop'
           $msi = (Get-Item release/*.msi).FullName
@@ -107,8 +102,10 @@ jobs:
           if ($remove.ExitCode -ne 0) { throw "Uninstall returned $($remove.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
-          name: GestureSign-V2-${{ matrix.architecture }}
-          path: release/*
+          name: GestureSign-V2-x64
+          path: |
+            release/*.msi
+            release/*.zip
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -122,16 +119,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: GestureSign-V2-x64
           path: release
-          merge-multiple: true
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          for architecture in x64 arm64; do
-            test -s "release/GestureSign-V2-$VERSION-$architecture.msi"
-            test -s "release/GestureSign-V2-$VERSION-$architecture-portable.zip"
-          done
+          test -s "release/GestureSign-V2-$VERSION-x64.msi"
+          test -s "release/GestureSign-V2-$VERSION-x64-portable.zip"
           gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "GestureSign V2 $VERSION" --generate-notes --latest

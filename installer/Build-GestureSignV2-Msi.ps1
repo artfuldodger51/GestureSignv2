@@ -1,7 +1,7 @@
 param(
     [string]$PublishDir = (Join-Path $PSScriptRoot "publish\GestureSign-WinUI-Preview"),
     [string]$OutputMsi = "",
-    [ValidateSet("x64", "arm64")]
+    [ValidateSet("x64")]
     [string]$Architecture = "x64",
     [string]$PackageName = "GestureSign V2",
     [string]$PackageVersion = "18.4.20",
@@ -92,11 +92,9 @@ $installRootDirectory = "LocalAppDataFolder"
 $shortcutRegistryRoot = "HKCU"
 $msbuild = Find-MSBuild
 
-$platformTarget = if ($Architecture -eq "arm64") { "ARM64" } else { "x64" }
+$platformTarget = "x64"
 
 if (-not $SkipPayloadBuild) {
-# Platform also selects separate bin/obj directories for every referenced
-# library. PlatformTarget alone can reuse x64 outputs while publishing ARM64.
 $backendProject = Join-Path $repoRoot.ProviderPath "GestureSign.Daemon\GestureSign.Daemon.csproj"
 $backendOutputPath = Join-Path $repoRoot.ProviderPath "bin\Release"
 if (Test-Path -LiteralPath $backendOutputPath) {

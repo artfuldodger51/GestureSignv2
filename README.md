@@ -67,9 +67,9 @@ The app hides the title bar and window border in big-screen mode. This screensho
 
 ## Download
 
-Get the MSI installer or portable ZIP from [Releases](../../releases/latest). Choose x64 or ARM64 to match the device; x86 is not supported.
+Get the MSI installer or portable ZIP from [Releases](../../releases/latest). Only x64 builds are provided.
 
-Both need these runtimes for the same architecture:
+Both need the x64 version of these runtimes:
 
 - .NET 11 Desktop Runtime
 - [Windows App Runtime 2.7.2 or a later 2.x release](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads)
@@ -125,7 +125,7 @@ If an app already has system-level or built-in gestures, such as Windows 11 touc
 
 ## Compatibility
 
-- Recommended OS: Windows 11 x64 / ARM64.
+- Recommended OS: Windows 11 x64.
 - Windows 10 may run some features, but Windows 11 is the primary target.
 
 ## Development
