@@ -18,9 +18,7 @@
     <NoWarn>$(NoWarn);WFO1000</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\Shared\KandoTaskbarIdentity.cs" Link="KandoTaskbarIdentity.cs" />
-    <Compile Include="..\Shared\KandoExecutableCompatibility.cs" Link="KandoExecutableCompatibility.cs" />
-    <Compile Include="..\Shared\KandoComponentPaths.cs" Link="KandoComponentPaths.cs" />
+    <Compile Include="..\Shared\ProductPaths.cs" Link="ProductPaths.cs" />
     <Compile Include="..\Shared\ProductVersion.cs" Link="ProductVersion.cs" />
     <Compile Include="..\Shared\HostAssemblySharing.cs" Link="HostAssemblySharing.cs" />
     <ProjectReference Include="..\GestureSign.Common\GestureSign.Common.csproj" />

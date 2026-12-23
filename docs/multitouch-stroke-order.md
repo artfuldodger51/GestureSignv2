@@ -8,4 +8,4 @@
 
 首指右键动作继续使用实际按下顺序定位，不受比较数组排序影响。
 
-验证：`GestureSign.MultiTouchDrawingTests` 覆盖双指异向、交叉、三指和五指、旧模板兼容、非默认配置、实际保存和后台加载、多阶段识别及首指右键；`GestureSign.GestureCorrectionTests` 验证纠正模板继承排序规则。
+验证：`GestureSign.MultiTouchDrawingTests` 覆盖双指异向、交叉、三指和五指、旧模板兼容、非默认配置、实际保存和后台加载、多阶段识别及首指右键；`GestureSign.MultiStageRecognitionTests` 验证多阶段手势识别。

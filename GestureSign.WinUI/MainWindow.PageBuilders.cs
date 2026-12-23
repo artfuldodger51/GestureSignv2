@@ -48,8 +48,7 @@ public sealed partial class MainWindow
             L("项目页面", "Project Pages", "專案頁面", "프로젝트 페이지"),
             [
                 ("GestureSign V2", "https://github.com/Tomclanc/GestureSignv2"),
-                (L("原始项目（TransposonY）", "Original project (TransposonY)", "原始專案（TransposonY）", "원본 프로젝트 (TransposonY)"), "https://github.com/TransposonY/GestureSign"),
-                ("Kando (Simon Schneegans)", "https://github.com/kando-menu/kando")
+                (L("原始项目（TransposonY）", "Original project (TransposonY)", "原始專案（TransposonY）", "원본 프로젝트 (TransposonY)"), "https://github.com/TransposonY/GestureSign")
             ],
             "Thanks: highsign, MahApps.Metro, WGestures."));
         return root;

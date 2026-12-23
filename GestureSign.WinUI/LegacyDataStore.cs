@@ -1296,12 +1296,6 @@ internal sealed class LegacyDataStore
                 LastUpdateCheckUtc = settings.StringValue("LastUpdateCheckUtc", ""),
                 CultureName = settings.StringValue("CultureName", ""),
                 OpenSettingsHotKey = settings.StringValue("OpenSettingsHotKey", ""),
-                KandoEnabled = settings.BoolValue("KandoEnabled", false),
-                KandoHotKey = settings.StringValue("KandoHotKey", ""),
-                KandoSettingsHotKey = settings.StringValue("KandoSettingsHotKey", ""),
-                KandoExecutablePath = settings.StringValue("KandoExecutablePath", ""),
-                KandoMenuName = settings.StringValue("KandoMenuName", ""),
-                KandoTrigger = settings.StringValue("KandoTrigger", "")
             };
         }
         catch
@@ -1513,12 +1507,6 @@ internal sealed record LegacyOptions
     public string LastUpdateCheckUtc { get; init; } = "";
     public string CultureName { get; init; } = "";
     public string OpenSettingsHotKey { get; init; } = "";
-    public bool KandoEnabled { get; init; }
-    public string KandoHotKey { get; init; } = "";
-    public string KandoSettingsHotKey { get; init; } = "";
-    public string KandoExecutablePath { get; init; } = "";
-    public string KandoMenuName { get; init; } = "";
-    public string KandoTrigger { get; init; } = "";
 }
 
 internal static class LegacyJsonExtensions

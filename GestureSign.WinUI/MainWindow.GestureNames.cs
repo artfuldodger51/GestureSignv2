@@ -43,7 +43,7 @@ public sealed partial class MainWindow
         double size = paths.Max(Extent);
         int stages = (gesture.Source["PointPatterns"] as JsonArray)?.Count ?? 1;
         if (size < 4)
-            return IntentFormat(stages == 2 ? "{0}-finger double tap" : "{0}-finger tap", gesture.FingerCount);
+            return SharedFormat(stages == 2 ? "{0}-finger double tap" : "{0}-finger tap", gesture.FingerCount);
         var moving = paths.Where(p => Extent(p) >= Math.Max(4, size * .08)).ToArray();
         int fixedCount = paths.Count - moving.Length;
         var directions = moving.Select(p => GesturePathDirections(p, size * .12)).ToArray();
@@ -51,8 +51,8 @@ public sealed partial class MainWindow
         string Caption(string suffix)
         {
             if (held)
-                return IntentFormat("Hold one finger; other finger " + suffix.Replace("{1}", "{0}"), directions[0]);
-            var movement = IntentFormat("{0}-finger " + suffix, moving.Length, directions[0]);
+                return SharedFormat("Hold one finger; other finger " + suffix.Replace("{1}", "{0}"), directions[0]);
+            var movement = SharedFormat("{0}-finger " + suffix, moving.Length, directions[0]);
             return WithHeldFingers(movement);
         }
         string WithHeldFingers(string movement) => fixedCount == 0 ? movement

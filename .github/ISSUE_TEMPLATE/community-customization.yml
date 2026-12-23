@@ -1,5 +1,5 @@
 name: 社区客制化分享 / Community setup
-description: 分享手势、动作、环形菜单或脚本 / Share gestures, actions, menus, or scripts
+description: 分享手势、动作或脚本 / Share gestures, actions, or scripts
 title: "[社区分享] "
 body:
   - type: textarea

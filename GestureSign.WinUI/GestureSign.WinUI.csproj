@@ -20,8 +20,6 @@
     <WindowsPackageType Condition="'$(StorePackage)' != 'true'">None</WindowsPackageType>
     <WindowsPackageType Condition="'$(StorePackage)' == 'true'">MSIX</WindowsPackageType>
     <EnableMsixTooling Condition="'$(StorePackage)' == 'true'">true</EnableMsixTooling>
-    <DefineConstants Condition="'$(StorePackage)' == 'true'">$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
-    <AllowUnsafeBlocks Condition="'$(StorePackage)' == 'true'">true</AllowUnsafeBlocks>
     <AppxPackageSigningEnabled Condition="'$(StorePackage)' == 'true'">false</AppxPackageSigningEnabled>
     <!-- GitHub MSI/portable builds use shared runtimes to keep downloads small.
          The native .NET apphost and Windows App SDK bootstrapper show the
@@ -39,19 +37,14 @@
     <AssemblyVersion>18.4.29.0</AssemblyVersion>
     <FileVersion>18.4.29.0</FileVersion>
     <BackendSourceDir Condition="'$(BackendSourceDir)' == ''">$(MSBuildProjectDirectory)\..\bin\Release</BackendSourceDir>
-    <IncludeLegacyKandoMigrationPayload Condition="'$(IncludeLegacyKandoMigrationPayload)' == ''">false</IncludeLegacyKandoMigrationPayload>
   </PropertyGroup>
   <ItemGroup>
     <Page Include="MainWindow.xaml" />
     <Compile Include="..\Shared\GestureStrokeOrder.cs" Link="GestureStrokeOrder.cs" />
     <Compile Include="..\Shared\UserConfiguration.cs" Link="UserConfiguration.cs" />
-    <Compile Include="..\Shared\KandoTaskbarIdentity.cs" Link="KandoTaskbarIdentity.cs" />
-    <Compile Include="..\Shared\KandoExecutableCompatibility.cs" Link="KandoExecutableCompatibility.cs" />
     <Compile Include="..\Shared\ProductVersion.cs" Link="ProductVersion.cs" />
     <Compile Include="..\Shared\ScriptInvocation.cs" Link="ScriptInvocation.cs" />
-    <Compile Include="..\Shared\KandoComponentPaths.cs" Link="KandoComponentPaths.cs" />
-    <Compile Include="..\GestureSign.PieMenu\MenuEditSession.cs" Link="PieMenu\MenuEditSession.cs" />
-    <Compile Include="..\GestureSign.PieMenu\MenuEditor*.cs;..\GestureSign.PieMenu\MenuModel.cs;..\GestureSign.PieMenu\MenuLanguage.cs;..\GestureSign.PieMenu\MenuShortcut.cs;..\GestureSign.PieMenu\MenuConditions.cs;..\GestureSign.PieMenu\MenuThemes.cs;..\GestureSign.PieMenu\MenuIcons.cs;..\GestureSign.PieMenu\PhysicalKeys.cs;..\GestureSign.PieMenu\PieMenuAssets.cs;..\GestureSign.PieMenu\PieLayout.cs;..\GestureSign.PieMenu\KandoImport.cs;..\GestureSign.PieMenu\Desktop.cs" Link="PieMenu\%(Filename)%(Extension)" />
+    <Compile Include="..\Shared\ProductPaths.cs" Link="ProductPaths.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GestureSign.Foundation\GestureSign.Foundation.csproj" />
@@ -74,11 +67,6 @@
   <ItemGroup>
     <Content Include="Assets\logo.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Navigation\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\GestureSign.PieMenu\EditorAssets\editor-strings.json" Link="EditorAssets\editor-strings.json"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\GestureSign.PieMenu\EditorAssets\theme-labels.json" Link="EditorAssets\theme-labels.json"
-             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Assets\intent-dlc.catalog.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\logo.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Square44x44Logo.targetsize-*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\tools\Collect-SupportInfo.ps1" Link="Collect-SupportInfo.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -88,18 +76,12 @@
     <Content Include="Languages\UI\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Defaults\Actions.gsa" Link="Defaults\Actions.gsa" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Defaults\Gestures.gest" Link="Defaults\Gestures.gest" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="..\GestureSign.PieMenu\EditorAssets\Locales\*.json" Link="KandoWeb\locales\%(Filename)\translation.json"
-      CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(StorePackage)' == 'true'">
-    <PackageReference Include="Microsoft.WindowsAppSDK.Widgets" Version="2.7.2" />
     <Content Include="Assets\Store\**\*.png" />
     <Content Include="$(BackendSourceDir)\**\*.*"
              Exclude="$(BackendSourceDir)\**\*.pdb;$(BackendSourceDir)\createdump.exe;$(BackendSourceDir)\clretwrc.dll;$(BackendSourceDir)\mscordaccore*.dll;$(BackendSourceDir)\mscordbi.dll"
              Link="Backend\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Content Include="$(LegacyKandoArchivePath)"
-             Condition="'$(IncludeLegacyKandoMigrationPayload)' == 'true' and Exists('$(LegacyKandoArchivePath)')"
-             Link="KandoMigrationPayload.zip" />
     <!-- SDK metadata is compile-time input and is invalid as application metadata. -->
     <Content Remove="**\*.winmd" />
     <None Remove="**\*.winmd" />
@@ -124,9 +106,6 @@
     </ItemGroup>
     <Error Condition="'@(_StorePublishAppHost)' == ''" Text="Publish the Store package to generate the private-runtime apphost." />
   </Target>
-  <ItemGroup Condition="'$(StorePackage)' != 'true'">
-    <Compile Remove="Widgets\*.cs" />
-  </ItemGroup>
   <Target Name="CopyWinUiXamlResourcesToPublish" AfterTargets="Publish" Condition="'$(PublishDir)' != ''">
     <ItemGroup>
       <WinUiXamlPublishResource Include="$(OutDir)App.xbf;$(OutDir)MainWindow.xbf;$(OutDir)$(AssemblyName).pri" />

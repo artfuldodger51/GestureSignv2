@@ -65,30 +65,10 @@ jobs:
         run: dotnet run --project tests/GestureSign.EdgeClickTests/GestureSign.EdgeClickTests.csproj -c Release
       - name: Test touchpad edge release and cursor suppression
         run: dotnet run --project tests/GestureSign.EdgeCursorTests/GestureSign.EdgeCursorTests.csproj -c Release
-      - name: Test optional local intent learning and daemon bridge
-        run: |
-          dotnet run --project tests/GestureSign.IntentTests/GestureSign.IntentTests.csproj -c Release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/GestureSign.IntentBridgeTests/GestureSign.IntentBridgeTests.csproj -c Release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/GestureSign.IntentPackageTests/GestureSign.IntentPackageTests.csproj -c Release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/GestureSign.IntentHostTests/GestureSign.IntentHostTests.csproj -c Release
-          if ($LASTEXITCODE -ne 0) {
-            $hostTestExit = $LASTEXITCODE
-            if (Test-Path intent-host-failure.log) { Get-Content intent-host-failure.log }
-            exit $hostTestExit
-          }
-          dotnet build GestureSign.IntentDlc/GestureSign.IntentDlc.csproj -c Release -p:IntentBackend=Hardware
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet GestureSign.IntentDlc/bin/Release/net11.0-windows10.0.26100.0/win-x64/GestureSignV2.IntentDlc.dll --self-test intent-runtime-test.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Test delayed AI engine connection and command delivery
-        run: dotnet run --project tests/GestureSign.IntentConnectionTests -c Release
-      - name: Test gesture correction and shared localization
+      - name: Test multi-stage recognition and shared localization
         shell: pwsh
         run: |
-          dotnet run --project tests/GestureSign.GestureCorrectionTests/GestureSign.GestureCorrectionTests.csproj -c Release
+          dotnet run --project tests/GestureSign.MultiStageRecognitionTests/GestureSign.MultiStageRecognitionTests.csproj -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project tests/GestureSign.LocalizationTests/GestureSign.LocalizationTests.csproj -c Release -- .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -104,24 +84,6 @@ jobs:
         run: |
           dotnet run --project tests/GestureSign.MultiTouchDrawingTests -c Release -- .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Test Kando stable release selection and update rollback
-        shell: pwsh
-        run: |
-          dotnet run --project tests/GestureSign.KandoUpdateTests -c Release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Build and validate slim AI packages
-        shell: pwsh
-        run: |
-          ./installer/Build-IntentCatalog.ps1 -OutputDirectory ./publish/intent
-          $catalog = Get-Content -LiteralPath ./publish/intent/intent-dlc.catalog.json -Raw | ConvertFrom-Json
-          foreach ($asset in $catalog) {
-            ./tools/Test-IntentPackage.ps1 -PackagePath (Join-Path ./publish/intent $asset.FileName) -Backend $asset.Backend
-          }
-          $engine = Start-Process ./publish/intent/x64-Cpu/Runtime/GestureSignV2.IntentDlc.exe -ArgumentList @('--self-test', "$env:RUNNER_TEMP/intent-cpu-test.json") -WindowStyle Hidden -PassThru -Wait
-          if ($engine.ExitCode -ne 0) { throw 'Published CPU engine self-test failed.' }
-      - name: Build and validate Pie Menu component packages
-        shell: pwsh
-        run: ./installer/Build-PieMenuPreview.ps1 -OutputDirectory ./publish/pie-menu -FormalRelease -ShareHostAssemblies
       - name: Compile ARM64 daemon and WinUI
         run: |
           dotnet restore GestureSign.Daemon/GestureSign.Daemon.csproj -p:RuntimeIdentifier=win-arm64 -p:RestoreLockedMode=false
@@ -142,7 +104,7 @@ jobs:
       - name: Build portable payload
         shell: pwsh
         run: |
-          pwsh -NoProfile -File ./installer/Build-GestureSignV2-KandoMsi.ps1 -PublishDir ./publish/portable -PayloadOnly
+          pwsh -NoProfile -File ./installer/Build-GestureSignV2-Msi.ps1 -PublishDir ./publish/portable -PayloadOnly
       - name: Test configuration archive roundtrip and daemon startup
         shell: pwsh
         run: |
@@ -151,8 +113,6 @@ jobs:
           dotnet run --project tests/GestureSign.ConfigArchiveTests/GestureSign.ConfigArchiveTests.csproj -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project tests/GestureSign.StartupStateTests -c Release
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/GestureSign.TemplateEvidenceTests -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./tools/Test-DaemonStartup.ps1 -Executable ./publish/portable/Backend/GestureSignV2Daemon.exe
       - name: Validate portable payload

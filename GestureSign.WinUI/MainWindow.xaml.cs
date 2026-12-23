@@ -104,7 +104,6 @@ public sealed partial class MainWindow : Window
 
     private LegacyDataStore _legacyData;
     private static readonly DaemonBridgeService DaemonBridge = new();
-    private static readonly KandoCoordinator Kando = new();
     private readonly TrainingPipeServer _trainingPipeServer;
     private readonly DispatcherTimer _optionSaveTimer = new();
     private readonly DispatcherTimer _daemonWatchdogTimer = new();
@@ -231,13 +230,6 @@ public sealed partial class MainWindow : Window
         };
         _ = EnsureDaemonRunningAsync();
         _ = RefreshRecognitionStateAsync();
-        // Kando background startup is owned by the daemon. Starting it here as
-        // well races with the daemon during Store launches; the losing Electron
-        // instance is forwarded to the existing process and can open Kando's
-        // settings window in the foreground. Keep migration/installation in
-        // the WinUI process, but let the daemon be the single startup owner.
-        _ = PreserveKandoInstallationAsync();
-        DispatcherQueue.TryEnqueue(() => _ = RepairPieMenuAsync());
         _daemonWatchdogTimer.Start();
         _recognitionStateTimer.Start();
         _windowModeRefreshTimer.Start();
@@ -955,9 +947,6 @@ public sealed partial class MainWindow : Window
 
     private void ShowPageCore(string tag, bool recordHistory = true)
     {
-        // An explicit refresh of the visible page can follow a component update.
-        if (tag == "quickActions" && _currentNavigationPage == tag)
-            _nativeQuickActionsPage = null;
         if (_searchTarget is { } pending && pending.Page != tag)
             _searchTarget = null;
         if (!string.Equals(tag, _currentNavigationPage, StringComparison.Ordinal))
@@ -965,8 +954,6 @@ public sealed partial class MainWindow : Window
             if (recordHistory && _currentNavigationPage != null)
                 _navigationHistory.Push(_currentNavigationPage);
             _currentNavigationPage = tag;
-            if (tag == IntentLearningPageTag)
-                MainContentScrollViewer.ChangeView(null, 0, null, disableAnimation: true);
         }
         Navigation.IsBackEnabled = _navigationHistory.Count != 0;
 
@@ -991,245 +978,6 @@ public sealed partial class MainWindow : Window
         CheckBox Mouse,
         CheckBox Pen,
         Action<bool, bool> SetMouseAndPenVisibility);
-
-    private FrameworkElement NewKandoComponentCard()
-    {
-        var executable = FindKandoExecutablePath(_legacyData.Options.KandoExecutablePath);
-        var installed = executable is not null;
-        var downloaded = KandoComponentService.IsManagedExecutable(executable);
-        var external = installed && !downloaded;
-        var currentVersion = KandoRelease.ReadInstalledVersion(executable);
-        var statusText = installed
-            ? KandoText("已安装", "Installed")
-            : KandoText("可选下载", "Optional download");
-        var status = new Border
-        {
-            Background = installed
-                ? new SolidColorBrush(Color.FromArgb(36, 16, 124, 16))
-                : new SolidColorBrush(Color.FromArgb(40, 0, 120, 212)),
-            BorderBrush = installed
-                ? new SolidColorBrush(Color.FromArgb(180, 16, 124, 16))
-                : new SolidColorBrush(Color.FromArgb(180, 0, 120, 212)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(12),
-            Padding = new Thickness(10, 4, 10, 4),
-            VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
-            {
-                Text = installed ? statusText + " · " + (currentVersion ?? KandoText("版本未知", "Unknown version")) : statusText,
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
-            }
-        };
-
-        var action = NewPillButton(
-            external ? KandoText("查看发布说明和下载", "View release notes and downloads") : installed
-                ? KandoText("单独卸载", "Uninstall")
-                : KandoText("下载环形菜单", "Download the radial menu"),
-            !installed);
-        action.Click += async (_, _) =>
-        {
-            if (_kandoComponentBusy) return;
-            if (external)
-            {
-                await RunKandoActionAsync(() => CheckKandoUpdateAsync(action));
-                return;
-            }
-            if (installed)
-                await RunKandoActionAsync(UninstallKandoComponentAsync);
-            else
-                await RunKandoActionAsync(() => DownloadKandoComponentAsync(action));
-        };
-
-        var controls = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 10,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        controls.Children.Add(status);
-        if (installed)
-        {
-            var checkUpdate = NewPillButton(KandoText("检查更新", "Check for updates"), false);
-            checkUpdate.Click += async (_, _) =>
-            {
-                if (!_kandoComponentBusy) await RunKandoActionAsync(() => CheckKandoUpdateAsync(checkUpdate));
-            };
-            controls.Children.Add(checkUpdate);
-        }
-        controls.Children.Add(action);
-
-        var subtitle = external
-            ? KandoText("此环形菜单是单独安装的，请用原安装程序和现有配置更新。", "This radial menu was installed separately. Update it through its original installer and use its existing location and configuration.")
-            : downloaded
-            ? KandoText("环形菜单已作为独立组件保存，升级 GestureSign 时会继续保留。", "The radial menu is stored separately and retained when GestureSign updates.")
-            : installed
-                ? KandoText("检测到旧版本随附的环形菜单。卸载后可随时重新下载。", "A radial menu component bundled with an earlier version was found. You can reinstall it later.")
-                : KandoText("环形菜单默认不随 GestureSign 安装。需要时下载约 180 MB，可随时单独卸载。", "The radial menu is optional. Download about 180 MB when needed and uninstall it separately at any time.");
-
-        return NewPowerToysSettingCard("\uE896", KandoText("环形菜单可选组件", "Optional radial menu component"), subtitle, controls);
-    }
-
-    private async Task DownloadKandoComponentAsync(Button button)
-    {
-        if (_kandoComponentBusy) return;
-        _kandoComponentBusy = true;
-        button.IsEnabled = false;
-        var originalContent = button.Content;
-        try
-        {
-            var progress = new Progress<double>(value =>
-                button.Content = string.Format(CultureInfo.CurrentCulture, KandoText("下载中 {0:0}%", "Downloading {0:0}%"), value));
-            await KandoComponentService.DownloadAndInstallAsync(progress);
-            await ShowInfoDialog(
-                KandoText("环形菜单已安装", "Radial menu installed"),
-                KandoText("现在可以启用快捷操作并设置快捷键。", "You can now enable Quick Actions and configure its shortcuts."));
-            ShowSelectedPage();
-        }
-        finally
-        {
-            _kandoComponentBusy = false;
-            button.Content = originalContent;
-            button.IsEnabled = true;
-        }
-    }
-
-    private async Task UninstallKandoComponentAsync()
-    {
-        if (_kandoComponentBusy) return;
-        _kandoComponentBusy = true;
-        try
-        {
-            if (!await ConfirmDialogAsync(
-                    KandoText("卸载环形菜单", "Uninstall the radial menu"),
-                    KandoText("卸载环形菜单组件，菜单和个人设置会保留，之后可以重新下载。", "Uninstall the radial menu component. Menus and personal settings are kept for a later reinstall."),
-                    KandoText("卸载", "Uninstall")))
-                return;
-
-            StopKandoProcesses(_legacyData.Options);
-            await UpdateOptionAndWaitAsync("KandoEnabled", "False");
-            KandoComponentService.Uninstall();
-            ShowSelectedPage();
-        }
-        finally { _kandoComponentBusy = false; }
-    }
-
-    private FrameworkElement NewKandoPowerToysToggleRow(bool isEnabled)
-        => NewPowerToysSettingCard("\uE945", L("快捷操作", "Quick Actions", "快捷操作", "빠른 작업"), null,
-            NewKandoQuickActionsToggle(isEnabled));
-
-    private ToggleSwitch NewKandoQuickActionsToggle(bool isEnabled)
-    {
-        var toggle = new ToggleSwitch
-        {
-            IsOn = isEnabled,
-            OnContent = L("开", "On", "開", "켬"),
-            OffContent = L("关", "Off", "關", "끔"),
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        toggle.Toggled += async (_, _) =>
-        {
-            if (toggle.IsOn)
-                await RunUiActionAsync(EnableKandoQuickActionsAsync);
-            else
-                await RunUiActionAsync(DisableKandoQuickActionsAsync);
-        };
-
-        return toggle;
-    }
-
-    private FrameworkElement NewKandoSettingsHotKeyRow(string existingSettings)
-    {
-        var settings = new TextBox { Text = existingSettings, Visibility = Visibility.Collapsed };
-        var recorder = NewHotKeyRecorder(settings, existingSettings, onRecorded: value => UpdateOptionAndReloadNow("KandoSettingsHotKey", value));
-        recorder.Margin = new Thickness(0);
-        recorder.MinWidth = 260;
-        recorder.MaxWidth = 360;
-        recorder.HorizontalAlignment = HorizontalAlignment.Right;
-
-        settings.TextChanged += (_, _) => UpdateOptionAndReloadNow("KandoSettingsHotKey", settings.Text);
-
-        var clear = NewPillButton(L("清除", "Clear", "清除", "지우기"), false);
-        clear.Click += (_, _) =>
-        {
-            if (ReferenceEquals(_activeHotKeyRecorder, recorder))
-                StopHotKeyRecording();
-            settings.Text = "";
-            recorder.Text = "";
-            UpdateOptionAndReloadNow("KandoSettingsHotKey", "");
-        };
-
-        var panel = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        panel.Children.Add(recorder);
-        panel.Children.Add(clear);
-
-        return NewPowerToysSettingCard("\uE765", L("打开环形菜单设置页面的快捷键", "Hotkey to open radial menu settings", "開啟 環形選單設定頁面的快速鍵", "원형 메뉴 설정 열기 단축키"), null, panel);
-    }
-
-    private FrameworkElement NewKandoOpenSettingsRow()
-    {
-        var button = NewPillButton(L("打开环形菜单设置", "Open Radial Menu Settings", "開啟 環形選單設定", "원형 메뉴 설정 열기"), false);
-        button.Click += async (_, _) => await RunUiActionAsync(OpenKandoSettingsAsync);
-        button.HorizontalAlignment = HorizontalAlignment.Right;
-        button.VerticalAlignment = VerticalAlignment.Center;
-
-        return NewPowerToysSettingCard("\uE713", L("环形菜单设置", "Radial Menu Settings", "環形選單設定", "원형 메뉴 설정"), L("配置菜单、触发方式、外观等", "Configure menus, triggers, appearance, and more.", "設定選單、觸發方式、外觀等。", "메뉴, 트리거, 모양 등을 설정합니다."), button);
-    }
-
-    private FrameworkElement NewPowerToysSettingCard(string glyph, string title, string? subtitle, FrameworkElement control)
-    {
-        var grid = new Grid
-        {
-            ColumnSpacing = 16,
-            MinHeight = 64
-        };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var icon = new FontIcon
-        {
-            Glyph = glyph,
-            FontSize = 24,
-            Width = 36,
-            Height = 36,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        grid.Children.Add(icon);
-
-        var text = NewCardPanel(2);
-        text.VerticalAlignment = VerticalAlignment.Center;
-        text.Children.Add(new TextBlock
-        {
-            Text = title,
-            Style = ResourceStyle("BodyTextBlockStyle"),
-            TextWrapping = TextWrapping.Wrap
-        });
-        if (!string.IsNullOrWhiteSpace(subtitle))
-        {
-            text.Children.Add(new TextBlock
-            {
-                Text = subtitle,
-                Opacity = 0.62,
-                TextWrapping = TextWrapping.Wrap
-            });
-        }
-
-        Grid.SetColumn(text, 1);
-        grid.Children.Add(text);
-
-        control.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(control, 2);
-        grid.Children.Add(control);
-
-        return NewCard(grid, new Thickness(16, 12, 16, 12));
-    }
 
     private StackPanel NewSection() => new() { Spacing = 14 };
 
@@ -1797,8 +1545,6 @@ public sealed partial class MainWindow : Window
     private string UiExceptionMessage(Exception exception)
     {
         LogException(exception);
-        if (exception is System.IO.IOException && GestureSign.WinUI.Services.IntentComponentService.IsConnectionFailure(exception))
-            return IntentText("学习引擎响应较慢，正在重试；已有显示暂未更新。", "The learning engine is responding slowly. Retrying; displayed data has not refreshed.");
         if (exception is OperationCanceledException)
             return T("操作已取消。", "The operation was canceled.");
         if (exception is UnauthorizedAccessException)
@@ -1807,8 +1553,6 @@ public sealed partial class MainWindow : Window
         var translated = UiTranslationCatalog.TranslateMessage(culture, exception.Message);
         if (translated != exception.Message || culture.StartsWith("en", StringComparison.OrdinalIgnoreCase))
             return translated;
-        translated = IntentMessage(exception.Message);
-        if (translated != exception.Message) return translated;
         return T("操作失败", "Operation failed") + $" (0x{exception.HResult:X8})\n" +
             T("请查看日志了解详情。", "See the log for details.");
     }
@@ -3697,86 +3441,6 @@ public sealed partial class MainWindow : Window
         await ShowInfoDialog(T("恢复完成", "Restore complete"), T("配置已恢复，后台服务会在重载后使用新配置。", "Configuration restored. The background service will use it after reloading."));
     }
 
-    private async Task EnableKandoQuickActionsAsync()
-    {
-        if (_kandoComponentBusy) { ShowSelectedPage(); return; }
-        await UpdateOptionAndWaitAsync("KandoEnabled", "True");
-        _legacyData = LegacyDataStore.Load();
-
-        if (StartKando(_legacyData.Options, string.Empty))
-            return;
-
-        await UpdateOptionAndWaitAsync("KandoEnabled", "False");
-        _legacyData = LegacyDataStore.Load();
-        ShowPage("quickActions");
-        await ShowInfoDialog(T("环形菜单未启动", "Radial menu did not start"), T("没有找到兼容的 环形菜单可执行文件，或启动失败。请检查 环形菜单程序路径。", "The radial menu could not start. Check the path to the component executable."));
-    }
-
-    private async Task DisableKandoQuickActionsAsync()
-    {
-        if (_kandoComponentBusy) { ShowSelectedPage(); return; }
-        await UpdateOptionAndWaitAsync("KandoEnabled", "False");
-        _legacyData = LegacyDataStore.Load();
-        StopKandoProcesses(_legacyData.Options);
-    }
-
-    private async Task PreserveKandoInstallationAsync()
-    {
-        try
-        {
-            var wasDownloaded = KandoComponentService.IsDownloaded;
-            var preserveLegacyInstallation = HasLegacyKandoUsage(_legacyData.Options) ||
-                                             KandoComponentService.HasPersistentUserData;
-            await KandoComponentService.PreserveBundledInstallationAsync(preserveLegacyInstallation);
-            _legacyData = LegacyDataStore.Load();
-            if (!wasDownloaded && KandoComponentService.IsDownloaded)
-                ShowSelectedPage();
-        }
-        catch (Exception ex)
-        {
-            LogException(ex);
-        }
-
-    }
-
-    private static bool HasLegacyKandoUsage(LegacyOptions options)
-        => options.KandoEnabled ||
-           !string.IsNullOrWhiteSpace(options.KandoExecutablePath) ||
-           !string.IsNullOrWhiteSpace(options.KandoHotKey) ||
-           !string.IsNullOrWhiteSpace(options.KandoSettingsHotKey) ||
-           !string.IsNullOrWhiteSpace(options.KandoMenuName) ||
-           !string.IsNullOrWhiteSpace(options.KandoTrigger);
-    private async Task OpenKandoSettingsAsync()
-    {
-        if (_kandoComponentBusy) return;
-        await FlushPendingOptionUpdatesAsync();
-        _legacyData = LegacyDataStore.Load();
-
-        if (!StartKando(_legacyData.Options, "--settings"))
-            await ShowInfoDialog(T("环形菜单未启动", "Radial menu did not start"), T("没有找到兼容的 环形菜单可执行文件，或启动失败。请检查 环形菜单程序路径。", "The radial menu could not start. Check the path to the component executable."));
-    }
-
-    private bool StartKando(LegacyOptions options, string arguments)
-        => StartKandoProcess(options, arguments) is not null;
-
-    private Process? StartKandoProcess(LegacyOptions options, string arguments)
-    {
-        var roamingConfig = Path.Combine(_legacyData.RoamingPath, "GestureSign.config");
-        var config = File.Exists(roamingConfig) ? roamingConfig : _legacyData.ConfigPath ?? roamingConfig;
-        return Kando.Start(options, arguments, LogException, config);
-    }
-
-    private static void StopKandoProcesses(LegacyOptions options)
-        => Kando.Stop(options);
-
-    private static bool IsKandoRunning(LegacyOptions options)
-        => Kando.IsRunning(options);
-
-    private static string? FindKandoExecutablePath(string configuredPath)
-        => Kando.FindExecutable(configuredPath);
-
-    private static string QuoteArgument(string value)
-        => "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
     private async Task ExitAllGestureSignProcessesAsync()
     {
         if (_isExitingApplication)
@@ -3786,7 +3450,6 @@ public sealed partial class MainWindow : Window
         _daemonWatchdogTimer.Stop();
         _recognitionStateTimer.Stop();
         _windowModeRefreshTimer.Stop();
-        StopKandoProcesses(_legacyData.Options);
 
         try
         {
@@ -5154,7 +4817,7 @@ public sealed partial class MainWindow : Window
     {
         var canvas = new Canvas { Width = width, Height = height };
         DrawGestureLines(canvas, gesture.PointPatterns, width, height);
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(canvas, $"{GestureDisplayName(gesture)} · {gesture.FingerCount} " + IntentText("指手势预览", "finger gesture preview"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(canvas, $"{GestureDisplayName(gesture)} · {gesture.FingerCount} " + SharedText("指手势预览", "finger gesture preview"));
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAccessibilityView(canvas, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Content);
         return canvas;
     }
@@ -5219,7 +4882,7 @@ public sealed partial class MainWindow : Window
         {
             var line = pointPatterns[index];
             if (line.Count == 0) continue;
-            if (GestureSign.Foundation.Intent.AccessibilitySettings.Current.NumberTrails)
+            if (GestureSign.Foundation.Configuration.AccessibilitySettings.Current.NumberTrails)
             {
                 var start = NormalizePreviewPoint(line[0], minX, minY, scaleX, scaleY, offsetX, offsetY);
                 var label = new TextBlock { Text = (index + 1).ToString(), FontSize = 12, FontWeight = Microsoft.UI.Text.FontWeights.Bold };
@@ -5619,7 +5282,6 @@ public sealed partial class MainWindow : Window
                 await Task.Run(() => _legacyData.SetOneDriveSyncEnabled(requestedValue));
                 _legacyData = LegacyDataStore.Load();
                 await NotifyDaemonAsync(DaemonCommand.LoadConfiguration);
-                RefreshPieMenuHostConfiguration();
                 ShowSelectedPage();
             }
             catch (Exception ex)
@@ -6406,7 +6068,6 @@ public sealed partial class MainWindow : Window
                     RefreshNavigationText();
                     UpdateGlobalSearchLayout();
                     await UpdateOptionAndWaitAsync(configKey, value);
-                    RefreshPieMenuHostConfiguration();
                     ShowSelectedPage();
                     return;
                 }
@@ -6477,8 +6138,8 @@ public sealed partial class MainWindow : Window
             commands += $" {L("等", "and", "等", "외")} {CountText(action.Commands.Count, L("个命令", "commands", "個命令", "개 명령"))}";
 
         var scope = app.Type == "全局" ? L("全局动作", "Global Actions", "全域動作", "전역 동작") : ApplicationDisplayName(app);
-        var startButton = action.MouseGestureButton == 0 ? "" : $" · {IntentText("绘制手势使用的鼠标按键", "Mouse button for drawing gestures")}: {ActionMouseGestureButtonText(action.MouseGestureButton)}";
-        var combination = action.MouseHotkey == 0 ? "" : $" · {IntentText("鼠标组合快捷键", "Mouse button combinations")}: {MouseCombinationStartText(action.MouseGestureButton)} + {MouseCombinationInputText(action.MouseHotkey)}";
+        var startButton = action.MouseGestureButton == 0 ? "" : $" · {SharedText("绘制手势使用的鼠标按键", "Mouse button for drawing gestures")}: {ActionMouseGestureButtonText(action.MouseGestureButton)}";
+        var combination = action.MouseHotkey == 0 ? "" : $" · {SharedText("鼠标组合快捷键", "Mouse button combinations")}: {MouseCombinationStartText(action.MouseGestureButton)} + {MouseCombinationInputText(action.MouseHotkey)}";
         return $"{scope} · {ActionDeviceSummary(action.IgnoredDevices)}{startButton}{combination} · {commands}";
     }
 
@@ -7293,7 +6954,7 @@ public sealed partial class MainWindow : Window
             try
             {
                 if (match is null && process.SessionId == current.SessionId &&
-                    string.Equals(KandoProcessPath.Read(process), expectedPath, StringComparison.OrdinalIgnoreCase))
+                    string.Equals(ProcessPath.Read(process), expectedPath, StringComparison.OrdinalIgnoreCase))
                 {
                     match = process;
                     continue;

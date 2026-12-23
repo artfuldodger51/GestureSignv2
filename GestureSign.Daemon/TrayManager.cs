@@ -17,7 +17,6 @@ using GestureSign.Common.Localization;
 using GestureSign.Common.Log;
 using GestureSign.Common.UI;
 using GestureSign.Daemon.Input;
-using GestureSign.Foundation.Intent;
 using Microsoft.Win32;
 
 namespace GestureSign.Daemon
@@ -77,7 +76,7 @@ namespace GestureSign.Daemon
             _trayIcon.DoubleClick += (o, e) => { TrayIcon_Click(o, (MouseEventArgs)e); };
             _trayIcon.Click += (o, e) => { TrayIcon_Click(o, (MouseEventArgs)e); };
             _trayIcon.MouseUp += TrayIcon_MouseUp;
-            _trayIcon.BalloonTipClicked += (o, e) => { if (_aiNotificationVisible) StartSettings("--intent-review"); else OpenPendingUpdateRelease(); };
+            _trayIcon.BalloonTipClicked += (o, e) => OpenPendingUpdateRelease();
             SetTrayIcon(TrayIconState.Normal);
 
             _trayMenu.Items.AddRange(new ToolStripItem[] { _disableGesturesMenuItem, new ToolStripSeparator(), _settingsMenuItem, _restartMenuItem, new ToolStripSeparator(), _exitGestureSignMenuItem });
@@ -989,86 +988,6 @@ namespace GestureSign.Daemon
             _updateChecker.Configure();
         }
 
-        private DateTime _lastAiToast = DateTime.MinValue;
-        private DateTime _firstPendingAiVeto;
-        private int _pendingAiVetoCount;
-        private bool _aiNotificationVisible;
-        private System.Windows.Forms.Timer _aiToastTimer;
-        private NotifyIcon _aiToastIcon;
-        private System.Windows.Forms.Timer _aiToastHideTimer;
-        public void ShowAiVeto(string reason)
-        {
-            if (_trayMenu == null || _trayMenu.IsDisposed) return;
-            try
-            {
-                _trayMenu.BeginInvoke(new Action(() =>
-                {
-                    if (!IntentNotificationSettings.ReadEnabled())
-                    {
-                        _pendingAiVetoCount = 0;
-                        _aiToastTimer?.Stop();
-                        return;
-                    }
-                    if (_pendingAiVetoCount++ == 0) _firstPendingAiVeto = DateTime.UtcNow;
-                    if (_aiToastTimer == null)
-                    {
-                        _aiToastTimer = new System.Windows.Forms.Timer { Interval = 1000 };
-                        _aiToastTimer.Tick += (_, _) => FlushAiVetoNotification();
-                    }
-                    _aiToastTimer.Start();
-                    FlushAiVetoNotification();
-                }));
-            }
-            catch (Exception ex) { Logging.LogException(ex); }
-        }
-
-        private void FlushAiVetoNotification()
-        {
-            if (!IntentNotificationSettings.ReadEnabled()) _pendingAiVetoCount = 0;
-            if (_pendingAiVetoCount == 0) { _aiToastTimer?.Stop(); return; }
-            var now = DateTime.UtcNow;
-            if ((now - _lastAiToast).TotalSeconds < 30) return;
-            int count = _pendingAiVetoCount;
-            int seconds = Math.Max(1, (int)Math.Ceiling((now - _firstPendingAiVeto).TotalSeconds));
-            _pendingAiVetoCount = 0;
-            _aiToastTimer?.Stop();
-            _lastAiToast = now;
-            _aiNotificationVisible = true;
-            _updateReleaseUrl = null;
-            // NotifyIcon cannot deliver balloons when it is not registered with the shell.
-            // A transient notification icon keeps delivery independent of ShowTrayIcon.
-            if (_aiToastIcon == null)
-            {
-                _aiToastIcon = new NotifyIcon { Text = TrayTooltipText };
-                _aiToastHideTimer = new System.Windows.Forms.Timer { Interval = 20000 };
-                _aiToastHideTimer.Tick += (_, _) =>
-                {
-                    _aiToastHideTimer.Stop();
-                    _aiToastIcon.Visible = false;
-                };
-                _aiToastIcon.BalloonTipShown += (_, _) => Logging.LogMessage("AI veto notification: Windows reported balloon shown.");
-                _aiToastIcon.BalloonTipClosed += (_, _) =>
-                {
-                    Logging.LogMessage("AI veto notification: Windows reported balloon closed.");
-                    _aiToastHideTimer.Stop();
-                    _aiToastIcon.Visible = false;
-                };
-                _aiToastIcon.BalloonTipClicked += (_, _) => StartSettings("--intent-review");
-            }
-            _aiToastIcon.Icon = _currentTrayIcon;
-            _aiToastIcon.Visible = true;
-            _aiToastIcon.BalloonTipTitle = "GestureSign V2";
-            _aiToastIcon.BalloonTipText = count == 1
-                ? GestureSign.Foundation.Localization.IntentLocalization.Format(AppConfig.CultureName, "AI blocked one drawing gesture. Click to review or correct the decision.")
-                : GestureSign.Foundation.Localization.IntentLocalization.Format(AppConfig.CultureName, "AI blocked {1} drawing gestures in the last {0} seconds. Click to review or correct the decisions.", seconds, count);
-            _aiToastIcon.BalloonTipIcon = ToolTipIcon.Info;
-            _aiToastIcon.ShowBalloonTip(4000);
-            _aiToastHideTimer.Stop();
-            _aiToastHideTimer.Start();
-            System.Media.SystemSounds.Asterisk.Play();
-            Logging.LogMessage($"AI veto notification submitted to Windows. Count={count}");
-        }
-
         private void UpdateChecker_UpdateAvailable(object sender, UpdateAvailableEventArgs e)
         {
             if (_trayMenu == null || _trayMenu.IsDisposed)
@@ -1078,7 +997,6 @@ namespace GestureSign.Daemon
             {
                 _trayMenu.BeginInvoke(new Action(() =>
                 {
-                    _aiNotificationVisible = false;
                     _updateReleaseUrl = e.ReleaseUrl;
                     _trayIcon.BalloonTipTitle = LocalizationProvider.Instance.GetTextValue("Messages.UpdateTitle");
                     _trayIcon.BalloonTipText = String.Format(
@@ -1141,9 +1059,7 @@ namespace GestureSign.Daemon
                     localization.IsRightToLeft);
         }
 
-        public static void StartSettings() => StartSettings("");
-
-        private static void StartSettings(string arguments)
+        public static void StartSettings()
         {
             lock (_settingsStartLock)
             {
@@ -1161,7 +1077,6 @@ namespace GestureSign.Daemon
                     try
                     {
                         settings.StartInfo.FileName = path;
-                        settings.StartInfo.Arguments = arguments;
                         settings.StartInfo.WorkingDirectory = Path.GetDirectoryName(path);
                         settings.Start();
                     }
@@ -1245,7 +1160,7 @@ namespace GestureSign.Daemon
         private static async Task ShutdownAsync(bool restart)
         {
             // Release the low-level mouse/keyboard hooks before any potentially
-            // blocking cleanup (Kando shutdown, IPC delay, or process waits).
+            // blocking cleanup (IPC delay, or process waits).
             // Keeping a WH_MOUSE_LL hook alive while the tray process is winding
             // down makes pointer movement pass through a busy message loop and
             // causes a noticeable cursor hitch during exit.
@@ -1261,21 +1176,6 @@ namespace GestureSign.Daemon
 
             if (!restart)
             {
-                // Process enumeration and module inspection can briefly block when
-                // Kando has renderer children. Run that cleanup off the UI thread
-                // so the tray window can exit with no perceptible delay.
-                _ = Task.Run(() =>
-                {
-                    try
-                    {
-                        KandoLauncher.Stop();
-                    }
-                    catch (Exception exception)
-                    {
-                        Logging.LogException(exception);
-                    }
-                });
-
                 try
                 {
                     await NamedPipe.SendMessageAsync(IpcCommands.Exit, Constants.Settings, wait: false);
@@ -1382,9 +1282,6 @@ namespace GestureSign.Daemon
             if (_currentTrayIcon != null) _currentTrayIcon.Dispose();
             if (_touchTrayMenu != null && !_touchTrayMenu.IsDisposed) _touchTrayMenu.Dispose();
             _recognitionStateServer?.Dispose();
-            _aiToastTimer?.Dispose();
-            _aiToastHideTimer?.Dispose();
-            _aiToastIcon?.Dispose();
             _updateChecker.Dispose();
             SystemEvents.UserPreferenceChanged -= SystemEvents_UserPreferenceChanged;
         }

@@ -5,7 +5,7 @@
 <h1 align="center">GestureSign V2</h1>
 
 <p align="center">
-  面向 Windows 11 的触控板、触摸屏和鼠标手势工具，支持 TipTap、边缘交互与本地 AI 意图判断。
+  面向 Windows 11 的触控板、触摸屏和鼠标手势工具，支持 TipTap和边缘交互。
 </p>
 
 <p align="center">
@@ -79,12 +79,6 @@ GestureSign V2 达到 **50 Stars** 了！感谢每一位点亮 Star、试用软�
 
 ![无障碍显示与操作设置](docs/assets/screenshots/accessibility.png)
 
-### 快捷操作 / Quick Actions / クイックアクション
-
-在应用内管理可选环形菜单组件，并设置独立唤起快捷键。
-
-![环形菜单组件与快捷操作页面](docs/assets/screenshots/quick-actions.png)
-
 ## 项目简介
 
 GestureSign V2 是基于经典开源项目 [TransposonY/GestureSign](https://github.com/TransposonY/GestureSign) 的 Windows 11 适配重构版。
@@ -97,17 +91,15 @@ GestureSign V2 是基于经典开源项目 [TransposonY/GestureSign](https://git
 
 ## 社区客制化
 
-[社区客制化指南](docs/COMMUNITY-CUSTOMIZATION.md)介绍如何分享手势、动作、Kando 环形菜单和脚本。欢迎[发布你的配置或玩法](https://github.com/Tomclanc/GestureSignv2/issues/new?template=community-customization.yml)。
+[社区客制化指南](docs/COMMUNITY-CUSTOMIZATION.md)介绍如何分享手势、动作和脚本。欢迎[发布你的配置或玩法](https://github.com/Tomclanc/GestureSignv2/issues/new?template=community-customization.yml)。
 
 ## 主要特性
 
 - WinUI 3 重构界面，适配 Windows 11 圆角、Mica 风格、深色 / 亮色模式动态切换。
 - 适配 Windows 上的 Xbox 大屏模式，自动调整窗口边框和标题栏显示，方便在掌机与大屏游戏环境中使用。
 - 支持触控板手势、触摸屏手势、鼠标手势、手势轨迹显示和手势缩略图预览。
-- 新增“快捷操作”页面，可按需下载环形菜单组件，并用独立快捷键唤起径向菜单。
 - 新增“边缘交互”页面，可为触控板和触摸屏上 / 下 / 左 / 右边缘点击与边缘滑动单独绑定动作。
 - 边缘手势可作为普通动作加入任意程序分组，当前应用动作优先，未命中时自动回退全局动作。
-- 本地意图学习与 AI 否决，支持手动纠正误判；可用推理后端及回退情况在设置中显示。
 - 支持按程序、窗口类名、可执行文件、标题和分组管理动作。
 - 支持快捷键、浏览器、窗口、媒体、系统操作等常用命令；新增动作时可直接配置要执行的命令，音量、亮度、打开文件、运行命令等常用命令提供专用编辑控件。
 - 支持忽略列表，可按 exe、窗口类名、标题等规则排除指定程序；也可按手势设置全局或指定程序范围的忽略规则。
@@ -117,10 +109,6 @@ GestureSign V2 是基于经典开源项目 [TransposonY/GestureSign](https://git
 - 支持托盘图标、托盘菜单、单实例启动和更方便阅读的手势日志；托盘可一键暂停/恢复手势识别。
 - 支持 90 种 Windows 语言和地区变体，并为阿拉伯语、波斯语、希伯来语、乌尔都语和维吾尔语提供从右到左布局。
 - 针对高 DPI、高刷新率屏幕做了界面和输入体验优化。
-
-### 本地 AI 意图学习（可选）
-
-纠正误判后，程序可以在本机用已标注的样本训练模型，帮助区分手势与普通滚动。[组件下载](https://github.com/Tomclanc/GestureSignv2/releases/tag/intent-dlc-v18.4.16) 提供 CPU 轻量版和硬件加速版。硬件版优先尝试兼容的 NPU，其次是受支持的 GPU，无法使用时回退到 CPU。可在「意图学习」查看实际使用的设备。
 
 ## 下载
 
@@ -147,9 +135,9 @@ GitHub 当前版本为 **18.4.29**；Microsoft Store 和 WinGet 的上架进度�
 | x64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64-portable.zip) |
 | ARM64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64-portable.zip) |
 
-GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库，商店版随包提供 .NET；环形菜单和 AI 组件均为可选 DLC，独立下载。便携版解压后运行 `GestureSignV2.WinUI.exe`，升级前退出旧版设置窗口和托盘后台。
+GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库，商店版随包提供 .NET。便携版解压后运行 `GestureSignV2.WinUI.exe`，升级前退出旧版设置窗口和托盘后台。
 
-运行需要对应架构的 .NET 11 Desktop Runtime 和 Windows App SDK Runtime。WinGet 会按清单安装依赖；手动安装或使用便携版时，请先安装所需运行环境。NPU 另需兼容硬件、驱动与 Windows ML 官方执行提供程序。
+运行需要对应架构的 .NET 11 Desktop Runtime 和 Windows App SDK Runtime。WinGet 会按清单安装依赖；手动安装或使用便携版时，请先安装所需运行环境。
 
 如 WinGet 尚未同步新版或缺少运行时，请先安装对应架构的 [Windows App Runtime 2.7.2 或更高的 2.x 版本](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads)，再安装上方 GitHub 附件。
 
@@ -157,9 +145,9 @@ GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库�
 
 ### 18.4.29
 
-- 同一 Windows 用户的商店版、MSI 版和便携版共用 `%USERPROFILE%\.GestureSignV2` 下的动作、手势、环形菜单和设置。首次迁移只补齐缺失的文件，保留原配置。
+- 同一 Windows 用户的商店版、MSI 版和便携版共用 `%USERPROFILE%\.GestureSignV2` 下的动作、手势和设置。首次迁移只补齐缺失的文件，保留原配置。
 - 修复部分用户保存选项时遇到的 `0x80070497` 错误。遇到此错误时先备份原配置，再尝试替换。
-- 环形菜单启动时自动选择可用的 .NET 运行环境。改进浅色与深色主题切换时的页面显示。
+- 改进浅色与深色主题切换时的页面显示。
 
 ### 历史版本
 
@@ -202,15 +190,9 @@ GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库�
 - “忽略”：添加不参与识别的程序、窗口或匹配规则。
 - “手势”：查看、导入、导出、重训和整理手势库。
 - “动作库”：浏览和复用已保存的动作。
-- “快捷操作”：选择或编辑环形菜单、设置唤起快捷键、打开菜单设置或预览菜单。
 - “边缘交互”：设置触控板和触摸屏四边点击与边缘滑动动作，以及触控板 TipTap 动作：按住 1、2 或 3 个手指，再用另一指在按住的手指组左、右、上、下轻点，可分别绑定共 12 种动作，支持连续轻点。
-- “意图学习”：管理学习组件、查看推理设备、纠正样本和设置 AI 否决。
 - “选项”：调整轨迹外观、输入设备、全屏排除和启动项。
 - “关于”：查看版本、项目链接、日志和维护信息。
-
-## 可选组件与更新
-
-在「快捷操作」管理环形菜单，在「意图学习」管理学习组件。两个页面均可单独检查更新，并通过 GitHub 下载对应架构的组件。也可在「快捷操作」通过「从 ZIP 安装」导入环形菜单包。
 
 ## 兼容性
 
@@ -236,8 +218,6 @@ GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库�
 
 感谢原项目 [TransposonY/GestureSign](https://github.com/TransposonY/GestureSign) 以及 HighSign、MahApps.Metro、WGestures 等项目。GestureSign V2 仍然站在这些工作的基础上继续前进。
 
-**特别鸣谢 [Kando](https://github.com/kando-menu/kando) 及其作者 Simon Schneegans。** 感谢 Kando 开源环形菜单项目为快捷操作提供交互设计参考。随组件分发的上游资源保留相应许可证和署名。
-
 ## 赞赏
 
 ### 个人用户
@@ -260,7 +240,7 @@ GestureSign V2 has reached **50 stars**! Thank you to everyone who has starred t
 
 ### Screenshots
 
-The [gallery above](#软件展示) shows the 18.4.17 WinUI interface in light and dark mode, the app window with an Xbox full-screen signal simulated, and Japanese and right-to-left Arabic layouts. It also shows the gesture library, TipTap, input devices, accessibility and Quick Actions.
+The [gallery above](#软件展示) shows the 18.4.17 WinUI interface in light and dark mode, the app window with an Xbox full-screen signal simulated, and Japanese and right-to-left Arabic layouts. It also shows the gesture library, TipTap, input devices and accessibility.
 
 GestureSign V2 is a Windows 11 focused rebuild of the classic open-source project [TransposonY/GestureSign](https://github.com/TransposonY/GestureSign).
 
@@ -272,17 +252,15 @@ I'm available for paid custom software development. To discuss a project, contac
 
 ## Community Customization
 
-See the [community customization guide](docs/COMMUNITY-CUSTOMIZATION.md#community-customization) for gestures, actions, Kando menus, and scripts, or [share your setup](https://github.com/Tomclanc/GestureSignv2/issues/new?template=community-customization.yml).
+See the [community customization guide](docs/COMMUNITY-CUSTOMIZATION.md#community-customization) for gestures, actions, and scripts, or [share your setup](https://github.com/Tomclanc/GestureSignv2/issues/new?template=community-customization.yml).
 
 ## Features
 
 - Rebuilt WinUI 3 interface with Windows 11 rounded corners, Mica styling, and light / dark theme support.
 - Adapts to Xbox full-screen experience on Windows by automatically adjusting window borders and title-bar visibility for handheld and big-screen gaming environments.
 - Touchpad, touchscreen, and mouse gestures with gesture trails and thumbnail previews.
-- New Quick Actions page with an optional radial-menu component and dedicated hotkey triggers.
 - New Edge Interaction page for touchpad and touchscreen edge taps and edge swipes.
 - Edge gestures can also be added to regular app groups; app-specific actions take priority and fall back to global actions when no executable app action is found.
-- Local intent learning and AI veto with manual corrections and visible inference backend/fallback status.
 - Per-app actions with matching by executable, window class, title, and groups.
 - Common commands such as hotkeys, browser actions, window actions, media controls, system operations, file launching, volume, brightness, and command execution. New actions can include their initial command directly from the add-action dialog.
 - Ignore list support for excluding specific apps, windows, or matching rules.
@@ -291,10 +269,6 @@ See the [community customization guide](docs/COMMUNITY-CUSTOMIZATION.md#communit
 - Tray icon, tray menu, single-instance startup, readable gesture logs, and one-click pause/resume from the tray.
 - 90 Windows language and regional variants, with right-to-left layout for Arabic, Persian, Hebrew, Urdu, and Uyghur.
 - Improved UI and input behavior for high-DPI and high-refresh-rate displays.
-
-### Local intent learning (optional)
-
-Correct misclassified inputs to train a local model that distinguishes gestures from scrolling. The [component downloads](https://github.com/Tomclanc/GestureSignv2/releases/tag/intent-dlc-v18.4.16) include a lightweight CPU build and a hardware build. The latter tries a compatible NPU, then a supported GPU and falls back to the CPU. Check Intent Learning for the active backend.
 
 ## Download
 
@@ -321,17 +295,17 @@ Current version:
 | x64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64-portable.zip) |
 | ARM64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64-portable.zip) |
 
-The GitHub MSI and ZIP use shared .NET and Windows App SDK runtimes. The Store build includes .NET. The radial-menu and AI components are separate optional downloads. Extract the portable ZIP and run `GestureSignV2.WinUI.exe`; exit the old settings window and tray daemon before upgrading.
+The GitHub MSI and ZIP use shared .NET and Windows App SDK runtimes. The Store build includes .NET. Extract the portable ZIP and run `GestureSignV2.WinUI.exe`; exit the old settings window and tray daemon before upgrading.
 
-The matching .NET 11 Desktop Runtime and Windows App SDK Runtime are required. WinGet installs the declared dependencies; install them separately when using the MSI manually or the portable ZIP. NPU use also requires compatible hardware, drivers and an official Windows ML execution provider.
+The matching .NET 11 Desktop Runtime and Windows App SDK Runtime are required. WinGet installs the declared dependencies; install them separately when using the MSI manually or the portable ZIP.
 
 If the WinGet catalog is behind, install [Windows App Runtime 2.7.2 or a later 2.x release](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) for your architecture before using the GitHub downloads above.
 
 ### What's new in 18.4.29
 
-- Store, MSI and portable builds now share actions, gestures, radial menus and settings under `%USERPROFILE%\.GestureSignV2` for the same Windows user. Initial migration copies missing files and leaves the originals in place.
+- Store, MSI and portable builds now share actions, gestures and settings under `%USERPROFILE%\.GestureSignV2` for the same Windows user. Initial migration copies missing files and leaves the originals in place.
 - Fixed a settings save failure (`0x80070497`). The app backs up the original configuration before retrying the replacement.
-- The radial menu automatically selects an available .NET runtime. Improved page rendering when switching between light and dark themes.
+- Improved page rendering when switching between light and dark themes.
 
 ### Previous releases
 
@@ -380,15 +354,9 @@ If an app already has system-level or built-in gestures, such as Windows 11 touc
 - Ignore: Exclude apps, windows, or matching rules from gesture recognition.
 - Gestures: View, import, export, retrain, and organize the gesture library.
 - Action Library: Browse and reuse saved actions.
-- Quick Actions: Select or edit radial menus, configure their shortcuts, open menu settings, or preview a menu.
 - Edge Interaction: Configure taps and swipes along all four edges of the touchpad and touchscreen, plus touchpad TipTap actions: hold one, two, or three fingers and tap with another finger to the left, right, above, or below the held finger group. Each of the 12 combinations can have its own action, and repeated taps are supported.
-- Intent Learning: Manage the component, check the active backend, correct samples and configure AI veto.
 - Options: Adjust trails, input devices, fullscreen exclusions and startup behavior.
 - About: View the version, project links, logs, and maintenance information.
-
-## Optional components and updates
-
-Manage the radial menu in Quick Actions and the learning component in Intent Learning. Each page can check for updates independently and download the package for your architecture from GitHub. Quick Actions also supports installing the radial-menu component from a ZIP.
 
 ## Compatibility
 
@@ -413,8 +381,6 @@ When reporting gesture, recording, saving, or UI issues, please include:
 Special thanks to [Lambchop1020](https://github.com/Lambchop1020) for contributing Japanese translation resources, moving UI translations into the localization catalog, and identifying hard-coded Chinese text. These contributions were integrated in [PR #13](https://github.com/Tomclanc/GestureSignv2/pull/13), with the original commit and attribution preserved, and remain included in 18.3.7. Thank you for helping improve Japanese support in GestureSign V2! See [Japanese localization feedback #10](https://github.com/Tomclanc/GestureSignv2/issues/10).
 
 Thanks to [TransposonY/GestureSign](https://github.com/TransposonY/GestureSign), HighSign, MahApps.Metro, WGestures, and the projects this work builds on.
-
-**Special thanks to [Kando](https://github.com/kando-menu/kando) and its author, Simon Schneegans.** The open-source radial menu inspired the interaction design in Quick Actions. Upstream resources distributed with the component retain their licenses and attribution.
 
 ## Support the project
 
@@ -450,17 +416,15 @@ GestureSign V2 は、クラシックなオープンソースプロジェクト [
 
 ## コミュニティで設定を共有
 
-ジェスチャー、アクション、Kando のラジアルメニュー、スクリプトの共有については、[コミュニティガイド（中国語・英語）](docs/COMMUNITY-CUSTOMIZATION.md#community-customization)をご覧ください。[自分の設定を共有する](https://github.com/Tomclanc/GestureSignv2/issues/new?template=community-customization.yml)
+ジェスチャー、アクション、スクリプトの共有については、[コミュニティガイド（中国語・英語）](docs/COMMUNITY-CUSTOMIZATION.md#community-customization)をご覧ください。[自分の設定を共有する](https://github.com/Tomclanc/GestureSignv2/issues/new?template=community-customization.yml)
 
 ## 主な機能
 
 - Windows 11 の角丸、Mica スタイル、ライト / ダークテーマに対応した WinUI 3 インターフェイス。
 - Windows の Xbox 全画面エクスペリエンスに対応し、ウィンドウ枠とタイトルバーの表示を自動調整。携帯型ゲーミング PC や大画面のゲーム環境で利用できます。
 - タッチパッド、タッチスクリーン、マウスジェスチャー、ジェスチャー軌跡、ジェスチャーサムネイルプレビュー。
-- ラジアルメニューのオプションコンポーネントを必要なときにダウンロードできる Quick Actions ページと、専用ホットキーによる呼び出し。
 - タッチパッドとタッチスクリーンのエッジタップ / エッジスワイプを設定できる Edge Interaction ページ。
 - エッジジェスチャーは通常のアプリグループにも追加でき、アプリ別アクションを優先し、見つからない場合はグローバルアクションへフォールバックします。
-- ローカル意図学習と AI 拒否、誤判定の手動修正、推論バックエンドとフォールバック状態の表示。
 - 実行ファイル、ウィンドウクラス、タイトル、グループによるアプリ別アクション管理。
 - ホットキー、ブラウザー操作、ウィンドウ操作、メディア制御、システム操作などの一般的なコマンド。新規アクション作成時に初期コマンドも同じダイアログで設定できます。
 - 特定のアプリ、ウィンドウ、マッチングルールを除外できる無視リスト。
@@ -469,10 +433,6 @@ GestureSign V2 は、クラシックなオープンソースプロジェクト [
 - トレイアイコン、トレイメニュー、単一インスタンス起動、読みやすいジェスチャーログ、トレイからの一時停止 / 再開。
 - 90 種類の Windows 言語／地域バリアント。アラビア語、ペルシア語、ヘブライ語、ウルドゥー語、ウイグル語では右から左のレイアウトに対応します。
 - 高 DPI および高リフレッシュレート環境向けの UI と入力体験の改善。
-
-### ローカルでの意図学習（任意）
-
-誤判定を修正すると、ラベル付きのサンプルを使って端末上でジェスチャーとスクロールの違いを学習できます。[コンポーネント](https://github.com/Tomclanc/GestureSignv2/releases/tag/intent-dlc-v18.4.16) には軽量な CPU 版とハードウェア版があります。ハードウェア版は対応する NPU、GPU の順に試し、利用できない場合は CPU を使用します。実際の推論デバイスは Intent Learning で確認できます。
 
 ## ダウンロード
 
@@ -499,17 +459,17 @@ GitHub の現在のリリースは **18.4.29** です。Microsoft Store と WinG
 | x64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64-portable.zip) |
 | ARM64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64-portable.zip) |
 
-GitHub の MSI 版と ZIP 版は共有の .NET と Windows App SDK ランタイムを使用します。ストア版には .NET が含まれます。ラジアルメニューと AI コンポーネントは任意の追加ダウンロードです。ZIP を展開し、`GestureSignV2.WinUI.exe` を実行してください。更新前に旧版の設定画面とトレイのバックグラウンドプロセスを終了します。
+GitHub の MSI 版と ZIP 版は共有の .NET と Windows App SDK ランタイムを使用します。ストア版には .NET が含まれます。ZIP を展開し、`GestureSignV2.WinUI.exe` を実行してください。更新前に旧版の設定画面とトレイのバックグラウンドプロセスを終了します。
 
-対応アーキテクチャの .NET 11 Desktop Runtime と Windows App SDK Runtime が必要です。WinGet は宣言された依存関係をインストールします。MSI を手動でインストールする場合やポータブル版を使用する場合は、必要なランタイムを別途インストールしてください。NPU の利用には対応ハードウェア、ドライバー、Windows ML 公式実行プロバイダーも必要です。
+対応アーキテクチャの .NET 11 Desktop Runtime と Windows App SDK Runtime が必要です。WinGet は宣言された依存関係をインストールします。MSI を手動でインストールする場合やポータブル版を使用する場合は、必要なランタイムを別途インストールしてください。
 
 WinGet への反映前は、対応する [Windows App Runtime 2.7.2 以降の 2.x](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) をインストールしてから、上記の GitHub 版をご利用ください。
 
 ### 18.4.29 の更新内容
 
-- 同じ Windows ユーザーのストア版、MSI 版、ポータブル版で、アクション、ジェスチャー、ラジアルメニュー、設定を `%USERPROFILE%\.GestureSignV2` で共有します。初回移行では不足分だけをコピーし、元のファイルを残します。
+- 同じ Windows ユーザーのストア版、MSI 版、ポータブル版で、アクション、ジェスチャー、設定を `%USERPROFILE%\.GestureSignV2` で共有します。初回移行では不足分だけをコピーし、元のファイルを残します。
 - 設定の保存時に `0x80070497` が発生した場合、元の設定をバックアップしてから置き換えを再試行します。
-- ラジアルメニューの起動時に利用可能な .NET ランタイムを自動選択します。ライトテーマとダークテーマの切り替え時のページ表示も改善しました。
+- ライトテーマとダークテーマの切り替え時のページ表示を改善しました。
 
 ### 過去のバージョン
 
@@ -556,15 +516,9 @@ OneDrive 同期を有効にした場合、設定ファイルは次の場所に�
 - Ignore: ジェスチャー認識から除外するアプリ、ウィンドウ、マッチングルールを設定します。
 - Gestures: ジェスチャーライブラリの表示、インポート、エクスポート、再学習、整理を行います。
 - Action Library: 保存済みのアクションを確認して再利用します。
-- Quick Actions: ラジアルメニューの選択と編集、ホットキーの設定、メニュー設定の表示、プレビューができます。
 - Edge Interaction: タッチパッドとタッチスクリーンの四辺でのタップ／スワイプに加え、タッチパッドの TipTap アクションを設定します。1 本、2 本、または 3 本の指を置いたまま、別の指でその指のグループの左・右・上・下を軽くタップすると、合計 12 通りの操作にそれぞれアクションを割り当てられます。連続タップにも対応しています。
-- Intent Learning: コンポーネントの管理、推論デバイスの確認、サンプルの修正、AI 拒否の設定を行います。
 - Options: 軌跡、入力デバイス、全画面除外、起動時の動作を設定します。
 - About: バージョン、プロジェクトリンク、ログ、メンテナンス情報を確認します。
-
-## オプションコンポーネントのダウンロードと更新
-
-Quick Actions ではラジアルメニュー、Intent Learning では学習コンポーネントを管理します。それぞれの画面から更新を個別に確認し、デバイスのアーキテクチャに合ったパッケージを GitHub から取得できます。Quick Actions ではラジアルメニューの ZIP からインストールすることもできます。
 
 ## 互換性
 
@@ -580,11 +534,11 @@ Quick Actions ではラジアルメニュー、Intent Learning では学習コ�
 .\tools\Test-PortablePackage.ps1 -PackagePath .\publish\portable -MinimumFileCount 200 -SharedRuntimeOnly
 ```
 
-この検証では必須ファイルと共有ランタイムへの依存を確認し、同梱された .NET / WinUI ランタイム、ラジアルメニュー / AI コンポーネント、PDB / ダンプ / 診断ログを拒否します。
+この検証では必須ファイルと共有ランタイムへの依存を確認し、同梱された .NET / WinUI ランタイム、PDB / ダンプ / 診断ログを拒否します。
 MSI を生成せず、検証済みのポータブル Payload だけを作成する場合は、次を使用できます。
 
 ```powershell
-.\installer\Build-GestureSignV2-KandoMsi.ps1 -PayloadOnly -PublishDir .\publish\portable
+.\installer\Build-GestureSignV2-Msi.ps1 -PayloadOnly -PublishDir .\publish\portable
 ```
 
 ## ビルド警告の回帰防止
@@ -616,8 +570,6 @@ dotnet build GestureSign.WinUI/GestureSign.WinUI.csproj -c Release *> winui-buil
 [Lambchop1020](https://github.com/Lambchop1020) さんには、日本語翻訳リソースの提供、UI 翻訳のリソース化、コードに直接記述された中国語テキストの指摘にご協力いただきました。心より感謝します。これらの貢献は [PR #13](https://github.com/Tomclanc/GestureSignv2/pull/13) で元のコミットと作者名を保持して統合され、18.3.7 にも引き継がれています。GestureSign V2 の日本語対応の改善にご協力いただき、ありがとうございます！詳しくは [日本語ローカライズの提案 #10](https://github.com/Tomclanc/GestureSignv2/issues/10) をご覧ください。
 
 [TransposonY/GestureSign](https://github.com/TransposonY/GestureSign)、HighSign、MahApps.Metro、WGestures、および本プロジェクトの基礎となった各プロジェクトに感謝します。
-
-**[Kando](https://github.com/kando-menu/kando) と作者の Simon Schneegans さんに特別な感謝を申し上げます。** オープンソースのラジアルメニューを、Quick Actions の操作設計の参考にしました。コンポーネントに含まれる上流のリソースには、元のライセンスとクレジットを保持しています。
 
 ## プロジェクトを支援
 

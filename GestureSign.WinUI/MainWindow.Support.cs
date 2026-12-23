@@ -13,7 +13,7 @@ namespace GestureSign.WinUI;
 public sealed partial class MainWindow
 {
     private static readonly Lazy<LocalDiagnostics.Writer<StartupDiagnostic>> StartupDiagnostics = new(() =>
-        new(LocalDiagnostics.DirectoryFor(KandoComponentPaths.ProductDataDirectory), LocalDiagnostics.StartupFile));
+        new(LocalDiagnostics.DirectoryFor(ProductPaths.ProductDataDirectory), LocalDiagnostics.StartupFile));
     private int? _startupDiagnosticError;
 
     private StartupDiagnostic PublishStartupDiagnostic(bool adminEnabled)
@@ -71,8 +71,6 @@ public sealed partial class MainWindow
             AddFile(source.ConfigPath, "config/GestureSign.config", T("全局设置 (GestureSign.config)", "Global settings (GestureSign.config)"));
             AddFile(source.ActionsPath, "config/Actions.gsa", T("动作和应用规则 (Actions.gsa)", "Actions and app rules (Actions.gsa)"));
             AddFile(source.GesturesPath, "config/Gestures.gest", T("手势定义 (Gestures.gest)", "Gesture definitions (Gestures.gest)"));
-            AddFile(Path.Combine(KandoComponentPaths.PieMenuConfigurationDirectory, "menus.json"), "config/menus.json",
-                T("快捷操作菜单 (menus.json)", "Quick Actions menus (menus.json)"));
 
             panel.Children.Add(new TextBlock { Text = T("系统输入诊断", "System input diagnostics"), Style = BodyStrongTextBlockStyle });
             panel.Children.Add(new TextBlock
@@ -114,7 +112,7 @@ public sealed partial class MainWindow
             {
                 var adminEnabled = await Task.Run(IsAdminStartupEnabled);
                 files["diagnostics/gesturesign-health.json"] = await LocalDiagnostics.ReportJsonAsync(
-                    KandoComponentPaths.ProductDataDirectory, startupSnapshot: PublishStartupDiagnostic(adminEnabled));
+                    ProductPaths.ProductDataDirectory, startupSnapshot: PublishStartupDiagnostic(adminEnabled));
             }
 
             var requestedDevices = devices.Where(item => item.Check.IsChecked == true).ToArray();

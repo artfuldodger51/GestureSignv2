@@ -7,7 +7,6 @@ using GestureSign.CorePlugins.MouseActions;
 using GestureSign.Common.Gestures;
 using GestureSign.PointPatterns;
 using System.Runtime.CompilerServices;
-using GestureSign.Foundation.Intent;
 
 int checks = 0;
 void Check(bool result, string name) { if (!result) throw new Exception(name); checks++; }
@@ -52,7 +51,6 @@ Check(gestures[0]!["PointPatterns"]![0]!["OrderByStartPosition"]!.GetValue<bool>
 var manager = (GestureManager)RuntimeHelpers.GetUninitializedObject(typeof(GestureManager));
 void Field(string name, object value) => typeof(GestureManager).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(manager, value);
 Field("gestureAnalyzer", new PointPatternAnalyzer());
-Field("_intentCorrections", Array.Empty<IntentGestureCorrection>());
 var match = typeof(GestureManager).GetMethods(BindingFlags.NonPublic | BindingFlags.Instance)
     .Single(m => m.Name == "GetGestureSetNameMatch" && m.GetParameters().Length == 6);
 string? Recognize(Point[][] trace, List<IGesture> library, bool location, int level = 0)
@@ -123,8 +121,6 @@ Field("_Gestures", new List<IGesture> { new Gesture("Mixed", [mixed]) });
 Check(manager.PreviewGestureName([straight, loop], ["Mixed"]) == "Mixed", "Preview aligns a loop and a straight finger before shape guards");
 Check(manager.PreservesRequiredDirectionalRetrace("Mixed", [straight, loop]), "Final guard aligns each distinct finger before checking retraces");
 Check(!manager.PreservesRequiredDirectionalRetrace("Mixed", [straight, straight.Select(p => new Point(300, p.Y)).ToArray()]), "Missing required retrace is still rejected after ordering");
-manager.GetTemplateEvidence("Mixed", [straight, loop], out var missingTurn);
-Check(!missingTurn, "Template diagnostics align distinct strokes consistently");
 var reorderedFile = Path.Combine(root, "marker-first.gest");
 File.WriteAllText(reorderedFile, "[{\"Name\":\"Stages\",\"PointPatterns\":[{\"OrderByStartPosition\":true,\"Points\":[[\"10, 20\"]]},{\"Points\":[[\"30, 40\"]],\"OrderByStartPosition\":true}]}]");
 Check(GestureManager.LoadGesturesFromFile(reorderedFile, true)[0].PointPatterns.All(p => p.OrderByStartPosition), "Loader accepts marker before or after points in every stage");

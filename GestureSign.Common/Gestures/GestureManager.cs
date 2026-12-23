@@ -15,28 +15,6 @@ namespace GestureSign.Common.Gestures
     {
         #region Private Variables
 
-        private GestureSign.Foundation.Intent.IntentGestureCorrection[] _intentCorrections = [];
-        private List<IGesture> _correctionTemplates;
-        private List<IGesture> WithCorrections(List<IGesture> source, int level)
-        {
-            if (source == null || level != 0) return source;
-            if (_correctionTemplates != null) return source.Concat(_correctionTemplates.Where(c => source.Any(g => g.Name == c.Name && g.PointPatterns?.Length == 1 && g.PointPatterns[0].Points.Length == c.PointPatterns[0].Points.Length))).ToList();
-            var extra = new List<IGesture>();
-            foreach (var c in _intentCorrections)
-            {
-                try
-                {
-                    int count = GestureSign.Foundation.Intent.IntentGestureCorrections.Contacts(c.Frames);
-                    var original = source.FirstOrDefault(g => g.Name == c.Gesture && g.PointPatterns?.Length == 1 && g.PointPatterns[0].Points.Length == count);
-                    if (original == null) continue;
-                    var points = c.Frames[0].Points.Select(p => p.Contact).Select(id => c.Frames.Select(f => f.Points.First(p => p.Contact == id)).Select(p => new Point((int)Math.Round(p.X), (int)Math.Round(p.Y))).ToArray()).ToArray();
-                    extra.Add(new Gesture(c.Gesture, new[] { new PointPattern(points) { OrderByStartPosition = original.PointPatterns[0].OrderByStartPosition } }));
-                }
-                catch (Exception ex) { Log.Logging.LogException(ex); }
-            }
-            _correctionTemplates = extra;
-            return source.Concat(extra).ToList();
-        }
         private string _lastLoggedLibrary;
         private const int ProbabilityThreshold = 80;
         private const int GestureStackTimeout = 800;
@@ -231,10 +209,6 @@ namespace GestureSign.Common.Gestures
                            if (!LoadBackup())
                                if (!LoadDefaults())
                                    _Gestures = new List<IGesture>();
-                       try { _intentCorrections = GestureSign.Foundation.Intent.IntentGestureCorrections.Read(GestureSign.Foundation.Intent.IntentFiles.Root); }
-                       catch (Exception ex) { _intentCorrections = []; Log.Logging.LogException(ex); }
-                       _correctionTemplates = null;
-                       WithCorrections(_Gestures, 0);
                        OnLoadGesturesCompleted?.Invoke(this, EventArgs.Empty);
                    };
 
@@ -387,7 +361,7 @@ namespace GestureSign.Common.Gestures
             // Update gesture analyzer with latest gestures and get gesture match from current points array
             // Comparison results are sorted descending from highest to lowest probability
             var gestures =
-                WithCorrections(sourceGestures, sourceGestureLevel).Where(g =>
+                sourceGestures.Where(g =>
                         g.PointPatterns != null && g.PointPatterns.Length > sourceGestureLevel &&
                         g.PointPatterns[sourceGestureLevel].Points != null &&
                         g.PointPatterns[sourceGestureLevel].Points.Length == points.Length).ToList();
@@ -435,7 +409,7 @@ namespace GestureSign.Common.Gestures
             // Only completed mouse captures are logged; never add work to every move.
             try
             {
-                var templates = WithCorrections(source, level)?.Where(g => g.PointPatterns != null &&
+                var templates = source?.Where(g => g.PointPatterns != null &&
                     g.PointPatterns.Length > level && g.PointPatterns[level].Points?.Length == points.Length).ToArray() ?? Array.Empty<IGesture>();
                 var analyzer = new PointPatternAnalyzer();
                 var scores = templates.Select(g => new {
@@ -454,32 +428,6 @@ namespace GestureSign.Common.Gestures
                 }
             }
             catch (Exception ex) { Log.Logging.LogException(ex); }
-        }
-
-        public string GetTemplateEvidence(string name, Point[][] points, out bool missingTurn)
-            => GetTemplateEvidence(name, points, out missingTurn, out _);
-
-        public string GetTemplateEvidence(string name, Point[][] points, out bool missingTurn, out bool strongMatch)
-        {
-            missingTurn = false;
-            strongMatch = false;
-            var source = WithCorrections(_gestureLevel == 0 ? _Gestures : _gestureMatchResult, _gestureLevel);
-            var templates = source?.Where(g => g.PointPatterns != null && g.PointPatterns.Length > _gestureLevel && g.PointPatterns[_gestureLevel].Points?.Length == points.Length).ToArray();
-            if (templates == null) return "模板信息不可用";
-            var analyzer = new PointPatternAnalyzer();
-            var scores = templates.Select(g => new {
-                Gesture = g,
-                Score = GetComparisonScores(analyzer, g, _gestureLevel, points).Average()
-            }).OrderByDescending(x => x.Score).ToArray();
-            var candidate = scores.FirstOrDefault(x => string.Equals(x.Gesture.Name,name,StringComparison.OrdinalIgnoreCase));
-            if (candidate == null) return "候选模板不可用";
-            var other = scores.FirstOrDefault(x => !string.Equals(x.Gesture.Name,name,StringComparison.OrdinalIgnoreCase));
-            var pattern = candidate.Gesture.PointPatterns[_gestureLevel];
-            var template = pattern.GetComparisonPoints(AppConfig.IsOrderByLocation);
-            points = PointPattern.ForComparison(points, AppConfig.IsOrderByLocation || pattern.OrderByStartPosition);
-            missingTurn = TemplateTurnEvidence.MissingTurn(points, template);
-            strongMatch = TemplateTurnEvidence.StrongMatch(points, template, candidate.Score, other?.Score);
-            return $"模板匹配分数 {candidate.Score:F1}；其他候选 {other?.Gesture.Name ?? "无"} {other?.Score:F1}；模板转向 {string.Join("/",template.Select(p => TemplateTurnEvidence.Turn(p).ToString("F0")))}°，本次 {string.Join("/",points.Select(p => TemplateTurnEvidence.Turn(p).ToString("F0")))}°";
         }
 
         public string GetMostSimilarGestureName(PointPattern[] pointPattern)

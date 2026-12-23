@@ -1,4 +1,3 @@
-using GestureSign.Foundation.Components;
 using GestureSign.Foundation.Configuration;
 using GestureSign.Foundation.Input;
 using GestureSign.Foundation.Surface;
@@ -14,7 +13,6 @@ var tests = new (string Name, Action Run)[]
     ("stale visual generation isolation", TestStaleVisualGenerationIsolation),
     ("configuration migration", TestConfigurationMigration),
     ("bounded diagnostic log", BoundedLogChecks.Run),
-    ("Kando migration", TestKandoMigration),
     ("action templates", ActionEngineTests.TestTemplates),
     ("step engine and variables", ActionEngineTests.TestStepsAndVariables),
     ("AI text templates", ActionEngineTests.TestAiTemplates),
@@ -134,20 +132,6 @@ static void TestConfigurationMigration()
     File.WriteAllText(Path.Combine(source, "settings.json"), "legacy");
     Assert(ConfigurationMigrationService.CopyMissingTree(source, target) == 1);
     Assert(File.Exists(Path.Combine(target, "settings.json")));
-    Directory.Delete(root, true);
-}
-
-static void TestKandoMigration()
-{
-    var root = Path.Combine(Path.GetTempPath(), "GestureSignRegression", Guid.NewGuid().ToString("N"));
-    var source = Path.Combine(root, "legacy");
-    var target = Path.Combine(root, "target");
-    Directory.CreateDirectory(source);
-    File.WriteAllText(Path.Combine(source, "menus.json"), "menus");
-    var selected = KandoMigrationService.FindLegacyInstallation(new[] { source }, target, false, false, _ => true);
-    Assert(selected == source);
-    KandoMigrationService.MergePersistentUserData(source, target);
-    Assert(File.Exists(Path.Combine(target, "menus.json")));
     Directory.Delete(root, true);
 }
 

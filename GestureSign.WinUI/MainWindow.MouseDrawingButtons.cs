@@ -8,7 +8,7 @@ public sealed partial class MainWindow
     {
         var mask = configured;
         var root = new StackPanel { Spacing = 12 };
-        var master = new ToggleSwitch { IsOn = mask != 0, OnContent = IntentText("开", "On"), OffContent = IntentText("关", "Off") };
+        var master = new ToggleSwitch { IsOn = mask != 0, OnContent = SharedText("开", "On"), OffContent = SharedText("关", "Off") };
         bool changing = false;
         void Save() {
             UpdateOptionAndReload("DrawingButton", (master.IsOn ? mask : 0).ToString(CultureInfo.InvariantCulture));
@@ -17,9 +17,9 @@ public sealed partial class MainWindow
         if (mask == 0) mask = 2097152;
         var panel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
         ToggleSwitch? rightToggle = null;
-        foreach (var (name, bit) in new[] { (IntentText("左键", "Left"), 1048576), (IntentText("中键", "Middle"), 4194304), (IntentText("右键", "Right"), 2097152) })
+        foreach (var (name, bit) in new[] { (SharedText("左键", "Left"), 1048576), (SharedText("中键", "Middle"), 4194304), (SharedText("右键", "Right"), 2097152) })
         {
-            var toggle = new ToggleSwitch { VerticalAlignment = VerticalAlignment.Center, IsOn = (mask & bit) != 0, OnContent = IntentText("开", "On"), OffContent = IntentText("关", "Off") };
+            var toggle = new ToggleSwitch { VerticalAlignment = VerticalAlignment.Center, IsOn = (mask & bit) != 0, OnContent = SharedText("开", "On"), OffContent = SharedText("关", "Off") };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, name);
             toggle.Toggled += (_, _) => {
                 mask = toggle.IsOn ? mask | bit : mask & ~bit;
@@ -33,8 +33,8 @@ public sealed partial class MainWindow
         }
         master.Toggled += (_, _) => { if (!changing) { if (master.IsOn && mask == 0) rightToggle!.IsOn = true; Save(); } };
 
-        root.Children.Add(MarkSearchTarget(NewSettingRow(IntentText("启用鼠标手势", "Enable mouse gestures"), null, master), "mouse-gestures"));
-        root.Children.Add(MarkSearchTarget(NewSettingRow(IntentText("鼠标手势启动键", "Mouse gesture start buttons"), IntentText("可同时开启多个按键，最先按下的启动键控制本次绘制。", "Enable multiple buttons; the first pressed start button controls the drawing."), panel), "mouse-gesture-buttons"));
+        root.Children.Add(MarkSearchTarget(NewSettingRow(SharedText("启用鼠标手势", "Enable mouse gestures"), null, master), "mouse-gestures"));
+        root.Children.Add(MarkSearchTarget(NewSettingRow(SharedText("鼠标手势启动键", "Mouse gesture start buttons"), SharedText("可同时开启多个按键，最先按下的启动键控制本次绘制。", "Enable multiple buttons; the first pressed start button controls the drawing."), panel), "mouse-gesture-buttons"));
         return root;
     }
 }

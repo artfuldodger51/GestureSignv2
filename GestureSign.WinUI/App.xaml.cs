@@ -14,7 +14,6 @@ namespace GestureSign.WinUI;
 
 public partial class App : Application
 {
-    internal const string QuickActionsUri = "gesturesignv2://quick-actions/";
     private const string SingleInstanceKeyBase = "GestureSign.WinUI.Settings";
     private const string SingleInstanceMutexNameBase = "Local\\TransposonY.GestureSign.WinUI.Settings";
     private const string LegacySingleInstanceMutexNameBase = "Local\\GestureSignWinUI";
@@ -55,11 +54,7 @@ public partial class App : Application
         }
 
         var dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-        mainInstance.Activated += (_, activation) => dispatcherQueue.TryEnqueue(() =>
-        {
-            ActivateCurrentWindow();
-            HandleActivationNavigation(activation);
-        });
+        mainInstance.Activated += (_, _) => dispatcherQueue.TryEnqueue(ActivateCurrentWindow);
 
         if (ActivateExistingWindow(closeDuplicates: true))
         {
@@ -91,27 +86,6 @@ public partial class App : Application
             _legacySingleInstanceMutex?.Dispose();
         };
         _window.Activate();
-        var startupActivation = currentInstance.GetActivatedEventArgs();
-        if (startupActivation.Kind == ExtendedActivationKind.Protocol)
-            HandleActivationNavigation(startupActivation);
-        else
-            HandleLaunchNavigation(string.Join(" ", Environment.GetCommandLineArgs()));
-    }
-
-    private void HandleActivationNavigation(AppActivationArguments activation)
-    {
-        if (activation.Data is Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs launch)
-            HandleLaunchNavigation(launch.Arguments);
-        else if (activation.Data is Windows.ApplicationModel.Activation.IProtocolActivatedEventArgs protocol &&
-                 protocol.Uri == new Uri(QuickActionsUri) && _window is MainWindow main)
-            main.OpenQuickActions();
-    }
-
-    private void HandleLaunchNavigation(string arguments)
-    {
-        if (_window is not MainWindow main) return;
-        if (arguments?.Contains("--intent-review", StringComparison.Ordinal) == true) main.OpenIntentReview();
-        if (arguments?.Contains("--quick-actions", StringComparison.Ordinal) == true) main.OpenQuickActions();
     }
 
     private void ActivateCurrentWindow()

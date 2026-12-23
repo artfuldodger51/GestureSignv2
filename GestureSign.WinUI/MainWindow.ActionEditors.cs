@@ -225,8 +225,8 @@ public sealed partial class MainWindow
         };
         var mouseCard = NewActionSettingsCard(
             NewMouseCombinationField(mouseHotkey, mouseGestureButton),
-            NewActionSettingRow(IntentText("绘制手势使用的鼠标按键", "Mouse button for drawing gestures"), mouseGestureButton,
-                IntentText("按住所选按键并绘制手势后执行；任意表示不限制启动按键。", "Hold the selected button and draw a gesture to execute. Any allows every enabled start button.")));
+            NewActionSettingRow(SharedText("绘制手势使用的鼠标按键", "Mouse button for drawing gestures"), mouseGestureButton,
+                SharedText("按住所选按键并绘制手势后执行；任意表示不限制启动按键。", "Hold the selected button and draw a gesture to execute. Any allows every enabled start button.")));
         advanced.Children.Add(mouseHeader);
         advanced.Children.Add(mouseCard);
         var actionHotkey = NewHotKeyRecorderWithClear(hotkeyJson, action.HotkeyJson, usesArrayKeyCode: false);
@@ -363,10 +363,10 @@ public sealed partial class MainWindow
     private ComboBox NewMouseCombinationPicker(int hotkey)
     {
         var picker = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        foreach (var item in new[] { IntentText("不使用", "Off"), T("滚轮前", "Wheel up"), T("滚轮后", "Wheel down"), T("左键", "Left button"), T("右键", "Right button"), T("中键", "Middle button"), T("X1 键", "X1 button"), T("X2 键", "X2 button") })
+        foreach (var item in new[] { SharedText("不使用", "Off"), T("滚轮前", "Wheel up"), T("滚轮后", "Wheel down"), T("左键", "Left button"), T("右键", "Right button"), T("中键", "Middle button"), T("X1 键", "X1 button"), T("X2 键", "X2 button") })
             picker.Items.Add(item);
         picker.SelectedIndex = MouseActionIndex(hotkey);
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(picker, IntentText("鼠标组合快捷键", "Mouse button combinations"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(picker, SharedText("鼠标组合快捷键", "Mouse button combinations"));
         return picker;
     }
 
@@ -385,8 +385,8 @@ public sealed partial class MainWindow
         row.Children.Add(prefix);
         Grid.SetColumn(secondButton, 1);
         row.Children.Add(secondButton);
-        return NewActionSettingRow(IntentText("鼠标组合快捷键", "Mouse button combinations"), row,
-            IntentText("按住手势启动键后，再点击所选按钮或滚动滚轮；无需绘制轨迹。", "Hold a gesture start button, then click the selected button or scroll the wheel. No drawing is needed."));
+        return NewActionSettingRow(SharedText("鼠标组合快捷键", "Mouse button combinations"), row,
+            SharedText("按住手势启动键后，再点击所选按钮或滚动滚轮；无需绘制轨迹。", "Hold a gesture start button, then click the selected button or scroll the wheel. No drawing is needed."));
     }
 
     private string MouseCombinationStartText(int selected)
@@ -394,7 +394,7 @@ public sealed partial class MainWindow
         var names = string.Join(" / ", new[] { 1048576, 4194304, 2097152 }
             .Where(bit => (_legacyData.Options.DrawingButton & bit) != 0 && (selected == 0 || selected == bit))
             .Select(ActionMouseGestureButtonText));
-        return names.Length == 0 ? IntentText("关", "Off") : names;
+        return names.Length == 0 ? SharedText("关", "Off") : names;
     }
 
     private string MouseCombinationInputText(int input) => input switch
@@ -409,9 +409,9 @@ public sealed partial class MainWindow
     private ComboBox NewActionMouseGestureButton(int button)
     {
         var picker = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        foreach (var text in new[] { IntentText("任意", "Any"), T("左键", "Left button"), T("中键", "Middle button"), T("右键", "Right button") }) picker.Items.Add(text);
+        foreach (var text in new[] { SharedText("任意", "Any"), T("左键", "Left button"), T("中键", "Middle button"), T("右键", "Right button") }) picker.Items.Add(text);
         picker.SelectedIndex = button switch { 1048576 => 1, 4194304 => 2, 2097152 => 3, _ => 0 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(picker, IntentText("绘制手势使用的鼠标按键", "Mouse button for drawing gestures"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(picker, SharedText("绘制手势使用的鼠标按键", "Mouse button for drawing gestures"));
         return picker;
     }
 
@@ -419,7 +419,7 @@ public sealed partial class MainWindow
     { 1 => 1048576, 2 => 4194304, 3 => 2097152, _ => 0 };
 
     private string ActionMouseGestureButtonText(int button) => button switch
-    { 1048576 => T("左键", "Left button"), 4194304 => T("中键", "Middle button"), 2097152 => T("右键", "Right button"), _ => IntentText("任意", "Any") };
+    { 1048576 => T("左键", "Left button"), 4194304 => T("中键", "Middle button"), 2097152 => T("右键", "Right button"), _ => SharedText("任意", "Any") };
 
     private FrameworkElement NewActionGestureLibrary(
         string initialName,
@@ -754,12 +754,12 @@ public sealed partial class MainWindow
     private async Task AddCommandAsync(LegacyAction action, LegacyCommand? placeholder)
     {
         var defaultName = PluginName(PluginClassFromIndex(0));
-        var name = new TextBox { PlaceholderText = IntentText("名称", "Name"), Text = defaultName };
+        var name = new TextBox { PlaceholderText = SharedText("名称", "Name"), Text = defaultName };
         var plugin = new ComboBox { Margin = new Thickness(0, 8, 0, 0) };
         var lockIndex = AddActionCommandItems(plugin);
         plugin.SelectedIndex = 0;
         var pluginDescription = NewPluginDescriptionTextBlock();
-        var pluginClass = new TextBox { PlaceholderText = IntentText("自定义插件", "Custom Plugin"), Text = PluginClassFromIndex(0), Margin = new Thickness(0, 8, 0, 0) };
+        var pluginClass = new TextBox { PlaceholderText = SharedText("自定义插件", "Custom Plugin"), Text = PluginClassFromIndex(0), Margin = new Thickness(0, 8, 0, 0) };
         var settings = new TextBox { PlaceholderText = "JSON", Margin = new Thickness(0, 8, 0, 0), TextWrapping = TextWrapping.Wrap };
         var hotkey = NewHotKeyCommandEditor(settings, "", showModifierButtons: false);
         var appPicker = NewCommandAppPicker(plugin, pluginClass, settings);
@@ -795,7 +795,7 @@ public sealed partial class MainWindow
         panel.Children.Add(typedSettings);
         panel.Children.Add(settings);
         RefreshEditor();
-        if (!await ConfirmDialogAsync(IntentText("添加命令", "Add command") + " · " + action.Name, panel, IntentText("添加命令", "Add command")))
+        if (!await ConfirmDialogAsync(SharedText("添加命令", "Add command") + " · " + action.Name, panel, SharedText("添加命令", "Add command")))
             return;
 
         CommitSelectedAppCommandChoice(appPicker, plugin, pluginClass, settings);
@@ -810,14 +810,14 @@ public sealed partial class MainWindow
     private async Task EditCommandAsync(LegacyCommand command)
     {
         var displayName = DisplayName(command.Name);
-        var name = new TextBox { PlaceholderText = IntentText("名称", "Name"), Text = displayName };
+        var name = new TextBox { PlaceholderText = SharedText("名称", "Name"), Text = displayName };
         var plugin = new ComboBox { Margin = new Thickness(0, 8, 0, 0) };
         var lockIndex = AddActionCommandItems(plugin);
         var pluginIndex = string.IsNullOrWhiteSpace(command.PluginClass) ? -1 : PluginIndex(command.PluginClass);
         plugin.SelectedIndex = pluginIndex == 0 && IsWindowsShortcut(command.Settings, GestureSign.Shortcuts.ShortcutKeys.IsLockShortcut)
             ? lockIndex : pluginIndex;
         var pluginDescription = NewPluginDescriptionTextBlock();
-        var pluginClass = new TextBox { PlaceholderText = IntentText("自定义插件", "Custom Plugin"), Text = command.PluginClass, Margin = new Thickness(0, 8, 0, 0) };
+        var pluginClass = new TextBox { PlaceholderText = SharedText("自定义插件", "Custom Plugin"), Text = command.PluginClass, Margin = new Thickness(0, 8, 0, 0) };
         var settings = new TextBox { PlaceholderText = "JSON", Text = command.Settings, Margin = new Thickness(0, 8, 0, 0), TextWrapping = TextWrapping.Wrap };
         var hotkey = NewHotKeyCommandEditor(settings, command.Settings, showModifierButtons: false);
         var appPicker = NewCommandAppPicker(plugin, pluginClass, settings);
@@ -839,7 +839,7 @@ public sealed partial class MainWindow
             settings.Text = isLock ? LockCommandSettings() : PluginSettingsTemplate(pluginClass.Text);
             RefreshEditor();
         };
-        var enabled = new CheckBox { Content = IntentText("启用", "Enabled"), IsChecked = command.IsEnabled, Margin = new Thickness(0, 8, 0, 0) };
+        var enabled = new CheckBox { Content = SharedText("启用", "Enabled"), IsChecked = command.IsEnabled, Margin = new Thickness(0, 8, 0, 0) };
         var panel = NewCardPanel(0);
         panel.MinWidth = ActionDialogContentWidth; // ContentDialog content is at most 548 - 2 x 24 wide
         panel.Children.Add(name);
@@ -852,7 +852,7 @@ public sealed partial class MainWindow
         panel.Children.Add(settings);
         panel.Children.Add(enabled);
         RefreshEditor();
-        if (!await ConfirmDialogAsync(IntentText("编辑", "Edit") + " · " + displayName, panel, IntentText("保存", "Save")))
+        if (!await ConfirmDialogAsync(SharedText("编辑", "Edit") + " · " + displayName, panel, SharedText("保存", "Save")))
             return;
 
         CommitSelectedAppCommandChoice(appPicker, plugin, pluginClass, settings);

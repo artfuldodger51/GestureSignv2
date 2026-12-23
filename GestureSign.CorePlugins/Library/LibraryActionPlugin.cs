@@ -8,8 +8,8 @@ using GestureSign.Common.Plugins;
 namespace GestureSign.CorePlugins.Library
 {
     /// <summary>
-    /// Runs an action from the action library (RadialMenus.json), so gestures,
-    /// edge swipes and the radial menu can share one action definition.
+    /// Runs an action from the action library (RadialMenus.json), so gestures
+    /// and edge swipes can share one action definition.
     /// Settings: {"ActionId":"..."}.
     /// </summary>
     public class LibraryActionPlugin : IPlugin

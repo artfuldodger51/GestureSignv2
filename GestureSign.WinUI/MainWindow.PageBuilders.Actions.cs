@@ -27,12 +27,8 @@ public sealed partial class MainWindow
             RegisterPage("actions", L("动作", "Actions", "動作", "동작"), L("按程序管理手势动作。", "Manage gesture actions by application.", "依程式管理手勢動作。", "프로그램별로 제스처 동작을 관리합니다."), BuildActionsPage),
             RegisterPage("ignored", L("忽略", "Ignored", "忽略", "무시"), T("设置程序忽略和手势忽略规则。", "Configure application and gesture exclusions."), BuildIgnoredPageFromService),
             RegisterPage("gestures", L("手势", "Gestures", "手勢", "제스처"), L("查看、导入和整理可用手势。", "View, import, and organize available gestures.", "檢視、匯入與整理可用手勢。", "사용 가능한 제스처를 보고 가져오고 정리합니다."), BuildGesturesPageFromService),
-            RegisterPage("actionLibrary", T("动作库", "Action library"), T("可复用的动作，手势和边缘交互都可以调用。", "Reusable actions for the radial menu, gestures and edge swipes."), BuildActionLibraryPage),
-            // Subtitle reuses the translated "Pie menu · optional component" caption so
-            // the two ring-menu pages stay distinguishable in every locale.
-            RegisterPage("quickActions", L("快捷操作", "Quick Actions", "快捷操作", "빠른 작업"), T("环形菜单 · 可选组件", "Pie menu · optional component"), BuildQuickActionsPageFromService),
+            RegisterPage("actionLibrary", T("动作库", "Action library"), T("可复用的动作，手势和边缘交互都可以调用。", "Reusable actions for gestures and edge swipes."), BuildActionLibraryPage),
             RegisterPage("touchpad", L("边缘交互", "Edge Interaction", "邊緣互動", "가장자리 상호작용"), L("设置触控板和触摸屏边缘点击、滑动动作。", "Configure touchpad and touchscreen edge taps and swipes.", "設定觸控板與觸控螢幕邊緣點擊、滑動動作。", "터치패드와 터치스크린 가장자리 탭 및 스와이프 동작을 설정합니다."), BuildTouchPadPageFromService),
-            RegisterPage(IntentLearningPageTag, IntentLearningPageTitle, IntentLearningPageSubtitle, BuildIntentLearningPage),
             RegisterPage("options", L("选项", "Options", "選項", "옵션"), L("调整识别方式、轨迹反馈、启动项和设备开关。", "Adjust recognition, visual feedback, startup, and device switches.", "調整辨識方式、軌跡回饋、啟動項與裝置開關。", "인식 방식, 궤적 표시, 시작 항목 및 장치 스위치를 조정합니다."), BuildOptionsPageFromService),
             RegisterPage("about", L("关于", "About", "關於", "정보"), L("GestureSign 的版本、项目和维护信息。", "Version, project, and maintenance information for GestureSign.", "GestureSign 的版本、專案與維護資訊。", "GestureSign의 버전, 프로젝트 및 유지 관리 정보입니다."), BuildAboutPage)
         }, "actions");
@@ -302,11 +298,11 @@ public sealed partial class MainWindow
 
         var viewMode = new ComboBox
         {
-            Header = IntentText("显示方式", "View"),
+            Header = SharedText("显示方式", "View"),
             MinWidth = 160,
             HorizontalAlignment = HorizontalAlignment.Left
         };
-        foreach (var name in new[] { IntentText("列表", "List"), IntentText("网格", "Grid"), IntentText("磁贴", "Tiles") })
+        foreach (var name in new[] { SharedText("列表", "List"), SharedText("网格", "Grid"), SharedText("磁贴", "Tiles") })
             viewMode.Items.Add(name);
         var mode = _pendingOptionUpdates.TryGetValue("GestureLibraryViewMode", out var pendingMode)
             && int.TryParse(pendingMode, out var pendingIndex) ? Math.Clamp(pendingIndex, 0, 2) : _legacyData.Options.GestureLibraryViewMode;

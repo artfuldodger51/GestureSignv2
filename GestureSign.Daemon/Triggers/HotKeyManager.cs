@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading;
 
 namespace GestureSign.Daemon.Triggers
 {
@@ -15,16 +14,12 @@ namespace GestureSign.Daemon.Triggers
     {
         private List<KeyValuePair<Hotkey, List<IAction>>> _hotKeyMap = new List<KeyValuePair<Hotkey, List<IAction>>>();
         private Hotkey _openSettingsHotKey;
-        private Hotkey _kandoHotKey;
-        private Hotkey _kandoSettingsHotKey;
-        private bool _kandoEnabled;
 
         public HotKeyManager()
         {
             PointCapture.Instance.ForegroundApplicationsChanged += Instance_ForegroundApplicationsChanged;
             PointCapture.Instance.ModeChanged += Instance_ModeChanged;
             AppConfig.ConfigChanged += AppConfig_ConfigChanged;
-            _kandoEnabled = AppConfig.KandoEnabled;
 
             var hotKeyActions = ApplicationManager.Instance.GetApplicationFromWindow(SystemWindow.ForegroundWindow).Where(app => !(app is IgnoredApp)).SelectMany(app => app.Actions).Where(IsStandaloneHotKeyAction).ToList();
             hotKeyActions.AddRange(ApplicationManager.Instance.GetGlobalApplication().Actions.Where(IsStandaloneHotKeyAction));
@@ -32,8 +27,6 @@ namespace GestureSign.Daemon.Triggers
             if (hotKeyActions.Count != 0)
                 RegisterHotKeys(hotKeyActions);
             RegisterOpenSettingsHotKey();
-            RegisterKandoHotKey();
-            RegisterKandoSettingsHotKey();
         }
 
         private void Instance_ForegroundApplicationsChanged(object sender, ApplicationChangedEventArgs appsChanged)
@@ -58,49 +51,17 @@ namespace GestureSign.Daemon.Triggers
             if (e.Mode == Common.Input.CaptureMode.UserDisabled)
             {
                 UnloadHotKeys();
-                UnloadKandoHotKey();
-                UnloadKandoSettingsHotKey();
             }
             else
             {
                 RegisterForegroundHotKeys();
-                RegisterKandoHotKey();
-                RegisterKandoSettingsHotKey();
             }
             RegisterOpenSettingsHotKey();
         }
 
         private void AppConfig_ConfigChanged(object sender, EventArgs e)
         {
-            var kandoEnabled = AppConfig.KandoEnabled;
-            if (kandoEnabled != _kandoEnabled)
-            {
-                _kandoEnabled = kandoEnabled;
-                if (kandoEnabled)
-                    ThreadPool.QueueUserWorkItem(_ =>
-                    {
-                        if (AppConfig.KandoEnabled)
-                            KandoLauncher.StartIfEnabled();
-                    });
-                else
-                    ThreadPool.QueueUserWorkItem(_ =>
-                    {
-                        if (!AppConfig.KandoEnabled)
-                            KandoLauncher.Stop();
-                    });
-            }
-
             RegisterOpenSettingsHotKey();
-            if (PointCapture.Instance.Mode != Common.Input.CaptureMode.UserDisabled)
-            {
-                RegisterKandoHotKey();
-                RegisterKandoSettingsHotKey();
-            }
-            else
-            {
-                UnloadKandoHotKey();
-                UnloadKandoSettingsHotKey();
-            }
         }
 
         private void RegisterForegroundHotKeys()
@@ -196,70 +157,6 @@ namespace GestureSign.Daemon.Triggers
             _openSettingsHotKey = null;
         }
 
-        private void RegisterKandoHotKey()
-        {
-            UnloadKandoHotKey();
-            int keyCode;
-            int modifierKeys;
-            int[] exactKeys;
-            if (PointCapture.Instance.Mode == Common.Input.CaptureMode.UserDisabled || !AppConfig.KandoEnabled ||
-                GestureSign.Shared.KandoComponentPaths.IsNativePieMenu(AppConfig.KandoExecutablePath) ||
-                !TryParseHotKey(AppConfig.KandoHotKey, out keyCode, out modifierKeys, out exactKeys))
-                return;
-
-            _kandoHotKey = new Hotkey { KeyCode = keyCode, ModifierKeys = modifierKeys, ModifierKeyCodes = exactKeys };
-            _kandoHotKey.HotkeyPressed += KandoHotKey_HotkeyPressed;
-            try
-            {
-                _kandoHotKey.Register();
-            }
-            catch (HotkeyAlreadyInUseException)
-            {
-                UnloadKandoHotKey();
-            }
-        }
-
-        private void UnloadKandoHotKey()
-        {
-            if (_kandoHotKey == null)
-                return;
-
-            _kandoHotKey.HotkeyPressed -= KandoHotKey_HotkeyPressed;
-            _kandoHotKey.Dispose();
-            _kandoHotKey = null;
-        }
-
-        private void RegisterKandoSettingsHotKey()
-        {
-            UnloadKandoSettingsHotKey();
-            int keyCode;
-            int modifierKeys;
-            int[] exactKeys;
-            if (PointCapture.Instance.Mode == Common.Input.CaptureMode.UserDisabled || !AppConfig.KandoEnabled || !TryParseHotKey(AppConfig.KandoSettingsHotKey, out keyCode, out modifierKeys, out exactKeys))
-                return;
-
-            _kandoSettingsHotKey = new Hotkey { KeyCode = keyCode, ModifierKeys = modifierKeys, ModifierKeyCodes = exactKeys };
-            _kandoSettingsHotKey.HotkeyPressed += KandoSettingsHotKey_HotkeyPressed;
-            try
-            {
-                _kandoSettingsHotKey.Register();
-            }
-            catch (HotkeyAlreadyInUseException)
-            {
-                UnloadKandoSettingsHotKey();
-            }
-        }
-
-        private void UnloadKandoSettingsHotKey()
-        {
-            if (_kandoSettingsHotKey == null)
-                return;
-
-            _kandoSettingsHotKey.HotkeyPressed -= KandoSettingsHotKey_HotkeyPressed;
-            _kandoSettingsHotKey.Dispose();
-            _kandoSettingsHotKey = null;
-        }
-
         private static bool TryParseHotKey(string settings, out int keyCode, out int modifierKeys, out int[] exactKeys)
         {
             keyCode = 0;
@@ -302,16 +199,6 @@ namespace GestureSign.Daemon.Triggers
         private void OpenSettingsHotKey_HotkeyPressed(object sender, EventArgs e)
         {
             TrayManager.StartSettings();
-        }
-
-        private void KandoHotKey_HotkeyPressed(object sender, EventArgs e)
-        {
-            KandoLauncher.ShowMenu();
-        }
-
-        private void KandoSettingsHotKey_HotkeyPressed(object sender, EventArgs e)
-        {
-            KandoLauncher.OpenSettings();
         }
 
         private void Hotkey_HotkeyPressed(object sender, EventArgs e)

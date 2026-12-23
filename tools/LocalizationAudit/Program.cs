@@ -65,7 +65,7 @@ var technicalCaptions = new HashSet<string>(StringComparer.Ordinal)
 { "JSON", "GestureSign V2", "Win", "X", "Y", "TipTap", "exe", "CPU", "GPU", "NPU", "NPU / GPU / CPU", "Ctrl / Alt / Shift / Win",
   "https://api.deepseek.com/v1", "deepseek-chat" };
 var uiProperties = new HashSet<string> { "Text", "Content", "Header", "Title", "PlaceholderText", "PrimaryButtonText", "SecondaryButtonText", "CloseButtonText", "OnContent", "OffContent" };
-var names = new HashSet<string> { "L", "T", "F", "IntentText", "IntentFormat", "KandoText", "KandoFormat" };
+var names = new HashSet<string> { "L", "T", "F", "SharedText", "SharedFormat" };
 foreach (var file in Directory.EnumerateFiles(Path.Combine(repo, "GestureSign.WinUI"), "*.cs", SearchOption.AllDirectories)
     .Where(p => !p.Split(Path.DirectorySeparatorChar).Any(s => s is "obj" or "bin")))
 {
@@ -75,11 +75,11 @@ foreach (var file in Directory.EnumerateFiles(Path.Combine(repo, "GestureSign.Wi
         var name = call.Expression.ToString();
         if (!names.Contains(name)) continue;
         var a = call.ArgumentList.Arguments;
-        var index = name == "IntentFormat" ? 0 : 1;
+        var index = name == "SharedFormat" ? 0 : 1;
         if (a.Count <= index || a[index].Expression is not LiteralExpressionSyntax en || !en.IsKind(SyntaxKind.StringLiteralExpression)) continue;
         string? Literal(int i) => a.Count > i && a[i].Expression is LiteralExpressionSyntax l && l.IsKind(SyntaxKind.StringLiteralExpression) ? l.Token.ValueText : null;
-        calls.Add(new(name.StartsWith("Intent") ? "Intent" : "UI", en.Token.ValueText,
-            name == "IntentFormat" ? null : Literal(0), name == "L" ? Literal(2) : null,
+        calls.Add(new(name.StartsWith("Shared") ? "Shared" : "UI", en.Token.ValueText,
+            name == "SharedFormat" ? null : Literal(0), name == "L" ? Literal(2) : null,
             name == "L" ? Literal(3) : null, Path.GetRelativePath(repo, file), call.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
     }
     foreach (var assignment in root.DescendantNodes().OfType<AssignmentExpressionSyntax>())
@@ -116,12 +116,12 @@ Dictionary<string, string> Read(string path, List<string> issues)
     return result;
 }
 var uiKeys = new SortedSet<string>(calls.Where(c => c.Domain == "UI").Select(c => c.Key), StringComparer.Ordinal);
-var intentKeys = new SortedSet<string>(calls.Where(c => c.Domain == "Intent").Select(c => c.Key), StringComparer.Ordinal);
+var sharedKeys = new SortedSet<string>(calls.Where(c => c.Domain == "Shared").Select(c => c.Key), StringComparer.Ordinal);
 // Include dynamic/legacy catalog entries, not only literal calls found above.
 foreach (var file in Directory.EnumerateFiles(Path.Combine(repo, "GestureSign.WinUI/Languages/UI"), "*.json"))
     uiKeys.UnionWith(Read(file, new()).Keys);
-foreach (var file in Directory.EnumerateFiles(Path.Combine(repo, "GestureSign.Foundation/Localization/Intent"), "*.json"))
-    intentKeys.UnionWith(Read(file, new()).Keys);
+foreach (var file in Directory.EnumerateFiles(Path.Combine(repo, "GestureSign.Foundation/Localization/Shared"), "*.json"))
+    sharedKeys.UnionWith(Read(file, new()).Keys);
 var allowPath = Path.Combine(repo, "tools/localization-unchanged-allowlist.json");
 var allow = File.Exists(allowPath) ? JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(allowPath))! : new();
 bool Allowed(string culture, string key) => culture.StartsWith("en-") ||
@@ -133,7 +133,7 @@ foreach (var culture in cultures)
 {
     var issues = new List<string>();
     var missing = new List<string>(); var unchanged = new List<string>();
-    foreach (var (domain, directory, keys) in new[] { ("UI", "GestureSign.WinUI/Languages/UI", uiKeys), ("Intent", "GestureSign.Foundation/Localization/Intent", intentKeys) })
+    foreach (var (domain, directory, keys) in new[] { ("UI", "GestureSign.WinUI/Languages/UI", uiKeys), ("Shared", "GestureSign.Foundation/Localization/Shared", sharedKeys) })
     {
         var path = Path.Combine(repo, directory, culture + ".json");
         if (!File.Exists(path)) { issues.Add(domain + ": missing catalog"); continue; }
@@ -232,8 +232,8 @@ if (payload is not null)
         var resources = EmbeddedResources(foundationPath);
         foreach (var culture in cultures)
         {
-            if (!resources.TryGetValue("Intent." + culture + ".json", out var bytes) || !bytes.SequenceEqual(File.ReadAllBytes(Path.Combine(repo, "GestureSign.Foundation", "Localization", "Intent", culture + ".json"))))
-                payloadIssues.Add("Missing or stale published AI catalog: " + culture);
+            if (!resources.TryGetValue("Shared." + culture + ".json", out var bytes) || !bytes.SequenceEqual(File.ReadAllBytes(Path.Combine(repo, "GestureSign.Foundation", "Localization", "Shared", culture + ".json"))))
+                payloadIssues.Add("Missing or stale published shared catalog: " + culture);
         }
     }
     var updaterPath = Path.Combine(payload, "GestureSignV2-Updater.exe");
@@ -268,9 +268,9 @@ if (payload is not null)
 }
 errors += payloadIssues.Count;
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
-File.WriteAllText(output, JsonSerializer.Serialize(new { Cultures = cultures.Count, Calls = calls.Count, UiKeys = uiKeys, IntentKeys = intentKeys, Sources = calls, HardcodedCaptions = hardcoded, Languages = results, PayloadChecked = payload is not null, PayloadIssues = payloadIssues, Errors = errors },
+File.WriteAllText(output, JsonSerializer.Serialize(new { Cultures = cultures.Count, Calls = calls.Count, UiKeys = uiKeys, SharedKeys = sharedKeys, Sources = calls, HardcodedCaptions = hardcoded, Languages = results, PayloadChecked = payload is not null, PayloadIssues = payloadIssues, Errors = errors },
     new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-Console.WriteLine($"Localization audit: {cultures.Count} cultures, {calls.Count} calls, UI={uiKeys.Count}, Intent={intentKeys.Count}, errors={errors}. Report: {output}");
+Console.WriteLine($"Localization audit: {cultures.Count} cultures, {calls.Count} calls, UI={uiKeys.Count}, Shared={sharedKeys.Count}, errors={errors}. Report: {output}");
 return errors == 0 ? 0 : 1;
 
 record TextCall(string Domain, string Key, string? Chinese, string? TraditionalChinese, string? Korean, string File, int Line);

@@ -57,7 +57,6 @@ namespace GestureSign.Daemon.Input
         private Devices _trainingDevice;
         private int _trainingButton;
         private CaptureMode _modeBeforeTraining;
-        private readonly TouchPadIntentBridge _intentDlc = new TouchPadIntentBridge();
         private readonly HashSet<IntPtr> _touchScreenPassthroughWindows = new HashSet<IntPtr>();
         private readonly object _touchScreenPassthroughWindowLock = new object();
         private readonly System.Threading.Timer _blockTouchDelayTimer;
@@ -394,7 +393,6 @@ namespace GestureSign.Daemon.Input
             PluginManager.Instance.GestureActionExecuted += PluginManager_GestureActionExecuted;
 
             _inputProvider = new InputProvider();
-            MouseHook.MouseWheel += IntentContext_MouseWheel;
             _pointEventTranslator = new PointEventTranslator(_inputProvider);
             _pointEventTranslator.PointDown += (PointEventTranslator_PointDown);
             _pointEventTranslator.PointUp += (PointEventTranslator_PointUp);
@@ -540,8 +538,6 @@ namespace GestureSign.Daemon.Input
                 if (disposing)
                 {
                     ReleasePointerMotionSuppression("Disposed");
-                    if (_inputProvider != null) MouseHook.MouseWheel -= IntentContext_MouseWheel;
-                    _intentDlc.Dispose();
                     _trainingTimeout.Dispose();
                     _initialTimeoutTimer?.Dispose();
                     _blockTouchDelayTimer?.Dispose();
@@ -648,7 +644,6 @@ namespace GestureSign.Daemon.Input
         internal void CancelTouchPadForTipTap()
         {
             if (SourceDevice != Devices.TouchPad) return;
-            _intentDlc.Cancel();
             OnCaptureCanceled(new PointsCapturedEventArgs(
                 new List<List<Point>>(), new List<Point>()));
             State = CaptureState.Ready;
@@ -660,7 +655,6 @@ namespace GestureSign.Daemon.Input
         internal void CancelInputCapture(string reason)
         {
             _captureSession?.Cancel();
-            _intentDlc.Cancel();
             if (State == CaptureState.Capturing || State == CaptureState.CapturingInvalid || State == CaptureState.TriggerFired)
                 OnCaptureCanceled(new PointsCapturedEventArgs(
                     _pointsCaptured?.Values.Select(stroke => new List<Point>(stroke)).ToList() ?? new List<List<Point>>(),
@@ -713,19 +707,9 @@ namespace GestureSign.Daemon.Input
             Logging.LogMessage($"Mouse gesture capture canceled safely. Reason={reason}");
         }
 
-        private void IntentContext_MouseWheel(LowLevelMouseMessage message, ref bool handled)
-        {
-            // Observe existing wheel events; never consume them or query application content.
-            _intentDlc.RecordWheel(message.MouseData, (message.Flags & 3) != 0);
-        }
-
         protected void PointEventTranslator_PointDown(object sender, InputPointsEventArgs e)
         {
             if (e.PointSource == Devices.Mouse) _capturedMouseButton = _pointEventTranslator.ActiveDrawingButton;
-            if (e.PointSource == Devices.TouchPad && Mode == CaptureMode.Normal)
-                _intentDlc.Begin(e.InputPointList);
-            else
-                _intentDlc.Cancel();
             // The custom tray menu is also used for precision-touchpad taps.
             // Once it is visible, let touchpad input hit the menu directly;
             // otherwise the global touchpad recognizer starts a provisional
@@ -836,8 +820,6 @@ namespace GestureSign.Daemon.Input
 
         protected void PointEventTranslator_PointMove(object sender, InputPointsEventArgs e)
         {
-            if (e.PointSource == Devices.TouchPad && Mode == CaptureMode.Normal)
-                _intentDlc.Add(e.InputPointList);
             if (SourceDevice == Devices.TouchScreen && _touchScreenBlockedUntilRelease)
                 return;
 
@@ -851,10 +833,6 @@ namespace GestureSign.Daemon.Input
 
         protected void PointEventTranslator_PointUp(object sender, InputPointsEventArgs e)
         {
-            if (e.PointSource == Devices.TouchPad && Mode == CaptureMode.Normal)
-                _intentDlc.End();
-            else
-                _intentDlc.Cancel();
             if (SourceDevice == Devices.TouchPad)
                 ReleasePointerMotionSuppression("PointUp");
             if (SourceDevice == Devices.TouchScreen && _touchScreenBlockedUntilRelease)
@@ -958,7 +936,6 @@ namespace GestureSign.Daemon.Input
                 Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.Normal;
             }
 
-            _intentDlc.Publish();
             UpdateBlockTouchInputThreshold();
             if (_initialTimeoutTimer != null)
                 _initialTimeoutTimer.Change(Timeout.Infinite, Timeout.Infinite);
@@ -1189,26 +1166,9 @@ namespace GestureSign.Daemon.Input
             // Fire recognized event if we found a gesture match, otherwise throw not recognized event
             var initialCandidate = GestureManager.Instance.GestureName;
             var recognizedGestureName = ResolveActionGestureName(initialCandidate, pointsInformation.Points);
-            var resolvedCandidate = recognizedGestureName;
-            bool suppressed = false;
-            string templateEvidence = null;
-            bool missingTemplateTurn = false, strongTemplateMatch = false;
-            if (SourceDevice == Devices.TouchPad && Mode == CaptureMode.Normal && !string.IsNullOrEmpty(recognizedGestureName))
-                templateEvidence = GestureManager.Instance.GetTemplateEvidence(recognizedGestureName, pointsInformation.Points.Select(p => p.ToArray()).ToArray(), out missingTemplateTurn, out strongTemplateMatch);
-            if (SourceDevice == Devices.TouchPad && Mode == CaptureMode.Normal &&
-                _intentDlc.ShouldSuppress(recognizedGestureName, IsSmartCloseGestureName(recognizedGestureName), pointsInformation.Points.Count, templateEvidence, missingTemplateTurn, freeDraw: true,
-                    hasExecutableAction: !string.IsNullOrEmpty(recognizedGestureName) && ApplicationManager.Instance.GetRecognizedDefinedAction(recognizedGestureName)?.Any() == true,
-                    strongTemplateMatch: strongTemplateMatch))
-            {
-                if (_intentDlc.LastAiVetoReason != null) TrayManager.Instance.ShowAiVeto(_intentDlc.LastAiVetoReason);
-                Logging.LogMessage($"Intent DLC suppressed traced action. Gesture={recognizedGestureName ?? "(none)"}");
-                recognizedGestureName = null;
-                suppressed = true;
-            }
             if (Mode == CaptureMode.Normal)
                 DaemonDiagnostics.RecordGesture(SourceDevice, pointsInformation.Points.Count, initialCandidate,
-                    resolvedCandidate, suppressed ? GestureSign.Foundation.Diagnostics.GestureOutcome.Suppressed
-                    : recognizedGestureName != null ? GestureSign.Foundation.Diagnostics.GestureOutcome.Matched
+                    recognizedGestureName, recognizedGestureName != null ? GestureSign.Foundation.Diagnostics.GestureOutcome.Matched
                     : GestureSign.Foundation.Diagnostics.GestureOutcome.NoMatch,
                     recognizedGestureName == null ? []
                         : ApplicationManager.Instance.GetRecognizedDefinedAction(recognizedGestureName)

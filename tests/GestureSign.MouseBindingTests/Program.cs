@@ -116,7 +116,6 @@ global.Actions = new[] { middle, right };
 typeof(ApplicationManager).GetField("_instance", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, manager);
 var recognizer = (GestureManager)RuntimeHelpers.GetUninitializedObject(typeof(GestureManager));
 Field(recognizer, "gestureAnalyzer", new PointPatternAnalyzer());
-Field(recognizer, "_intentCorrections", Array.Empty<GestureSign.Foundation.Intent.IntentGestureCorrection>());
 var points = new[] { new Point(100, 100), new Point(100, 180), new Point(100, 260) };
 Field(recognizer, "_Gestures", new List<IGesture>(new[] { left, middle, right }.Select(a => new Gesture(a.GestureName, new[] { new PointPattern(new[] { points }) }))));
 var recognize = typeof(GestureManager).GetMethod("PointCapture_BeforePointsCaptured", BindingFlags.NonPublic | BindingFlags.Instance);

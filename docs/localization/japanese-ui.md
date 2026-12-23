@@ -18,8 +18,8 @@ unchanged. Do not change user-entered gesture, application or command names.
 The UI resource is copied to published and portable builds by the existing
 `Languages/UI/*.json` content rule.
 
-Optional intent learning text uses a separate shared catalog:
-`GestureSign.Foundation/Localization/Intent/ja-JP.json`.
+Text shared with the background service uses a separate catalog:
+`GestureSign.Foundation/Localization/Shared/ja-JP.json`.
 
 Validation:
 

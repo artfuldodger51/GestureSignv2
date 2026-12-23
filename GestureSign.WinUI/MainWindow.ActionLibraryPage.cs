@@ -301,7 +301,7 @@ public sealed partial class MainWindow
         if (actions.Count == 0)
             panel.Children.Add(new TextBlock { Text = T("还没有动作。点「新建动作」从模板开始。", "No actions yet. Choose New action to start from a template."), Opacity = 0.6, TextWrapping = TextWrapping.Wrap });
         else
-            panel.Children.Add(new TextBlock { Text = T("双击编辑，右键可创建副本、停用或删除。轮盘、手势和边缘交互都可以使用这些动作。", "Double-click to edit; right-click to duplicate, disable or delete. The radial menu, gestures and edge swipes can all use these actions."), Opacity = 0.6, FontSize = 12, TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(new TextBlock { Text = T("双击编辑，右键可创建副本、停用或删除。", "Double-click to edit; right-click to duplicate, disable or delete."), Opacity = 0.6, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(list);
         _actionLibraryListHost.Children.Clear();
         _actionLibraryListHost.Children.Add(panel);

@@ -166,14 +166,13 @@ installer/*.msixbundle
 installer/*.msixupload
 installer/*.zip
 installer/*.wixpdb
-installer/GestureSign.generated.kando.wxs
+installer/GestureSign.generated.wxs
 installer/GestureSign-Setup.exe
 
 # Local scratch artifacts
 /work/
 
 # Bundled locally when producing MSI and portable release assets.
-/Kando/
 /GestureSign.WinUI/BundleArtifacts/
 /store-build/
 /store-deps/

@@ -146,7 +146,7 @@ namespace GestureSign.Updater
                     if (!string.IsNullOrWhiteSpace(_options.ReadyPath)) File.WriteAllText(_options.ReadyPath, "ready");
                     WaitForMainProcess();
                     _targetsStopped = _options.WaitProcessId > 0;
-                    SetStatus(T("Closing the background service and quick actions…"));
+                    SetStatus(T("Waiting for GestureSign to exit…"));
                     _targetsStopped |= StopTargetProcesses();
 
                     if (string.Equals(_options.Mode, "msi", StringComparison.OrdinalIgnoreCase))
@@ -299,8 +299,6 @@ namespace GestureSign.Updater
 
         private void InstallMsi()
         {
-            SetStatus(T("Preserving the installed radial menu component…"));
-            PreserveBundledKando(_options.TargetDirectory);
             SetStatus(T("Installing the new version…"));
             _msiLogPath = GestureSign.Installation.MsiLog.CreatePath("update");
             // GS_SKIP_START keeps the freshly installed build from launching while the
@@ -332,8 +330,6 @@ namespace GestureSign.Updater
 
             try
             {
-                SetStatus(T("Preserving the installed radial menu component…"));
-                PreserveBundledKando(target);
                 ZipFile.ExtractToDirectory(_options.PackagePath, staging);
                 ValidatePortableDirectory(staging);
                 SetStatus(T("Replacing application files…"));
@@ -371,51 +367,6 @@ namespace GestureSign.Updater
             if (!File.Exists(Path.Combine(directory, daemon)) &&
                 !File.Exists(Path.Combine(directory, "Backend", daemon)))
                 throw new InvalidDataException(string.Format(T("The update package is missing a required file: {0}"), daemon));
-        }
-
-        private static void PreserveBundledKando(string applicationDirectory)
-        {
-            if (string.IsNullOrWhiteSpace(applicationDirectory))
-                return;
-
-            var source = Path.Combine(applicationDirectory, "Kando");
-            if (!Directory.Exists(source) || !Directory.EnumerateFiles(source, "kando.exe", SearchOption.AllDirectories).Any())
-                return;
-
-            var componentsRoot = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "GestureSign V2",
-                "Components");
-            var destination = Path.Combine(componentsRoot, "Kando");
-            var removedMarker = Path.Combine(componentsRoot, "Kando.removed");
-            if (Directory.Exists(destination) || File.Exists(removedMarker))
-                return;
-
-            var staging = destination + ".migrate-" + Guid.NewGuid().ToString("N");
-            try
-            {
-                CopyDirectory(source, staging);
-                Directory.CreateDirectory(componentsRoot);
-                Directory.Move(staging, destination);
-            }
-            finally
-            {
-                TryDeleteDirectory(staging);
-            }
-        }
-
-        private static void CopyDirectory(string source, string destination)
-        {
-            Directory.CreateDirectory(destination);
-            var sourcePrefixLength = source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Length + 1;
-            foreach (var directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
-                Directory.CreateDirectory(Path.Combine(destination, directory.Substring(sourcePrefixLength)));
-            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
-            {
-                var target = Path.Combine(destination, file.Substring(sourcePrefixLength));
-                Directory.CreateDirectory(Path.GetDirectoryName(target));
-                File.Copy(file, target, true);
-            }
         }
 
         private static void PreservePortableData(string backup, string target)

@@ -107,7 +107,7 @@ public sealed partial class MainWindow
         viewMode.ClearValue(ComboBox.HeaderProperty);
         viewMode.MinWidth = 120;
         viewMode.VerticalAlignment = VerticalAlignment.Center;
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(viewMode, IntentText("显示方式", "View"));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(viewMode, SharedText("显示方式", "View"));
 
         // The toolbar wraps instead of scrolling sideways: the parts move onto more
         // rows as the window narrows.

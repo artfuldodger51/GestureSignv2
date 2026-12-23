@@ -5,8 +5,7 @@ using System.Threading.Channels;
 
 namespace GestureSign.Foundation.Diagnostics;
 
-public enum PieStage { Waiting, Received, Blocked, NoMatchingMenu, StartingRenderer, RendererReady, Presented, ClosedBeforePresentation, RendererFailed }
-public enum GestureOutcome { NoMatch, Matched, Suppressed }
+public enum GestureOutcome { NoMatch, Matched }
 
 public sealed record DiagnosticProcess(int Id, DateTime StartedUtc)
 {
@@ -36,29 +35,21 @@ public sealed record DiagnosticProcess(int Id, DateTime StartedUtc)
     }
 }
 
-public sealed record PieDiagnostic(DateTimeOffset RecordedUtc, DiagnosticProcess Process,
-    int ConfiguredShortcuts = 0, int RegisteredShortcuts = 0, int ShortcutConflicts = 0, int InvalidShortcuts = 0,
-    int? RegistrationError = null, bool BindingsPaused = false, bool RendererReady = false,
-    int TriggerCount = 0, bool ExternalTrigger = false, PieStage Stage = PieStage.Waiting, DateTimeOffset? LastTriggerUtc = null,
-    double? PresentationMilliseconds = null, int? RendererError = null);
-
 public sealed record GestureDiagnostic(DateTimeOffset RecordedUtc, DiagnosticProcess Process,
     string Device, int Contacts, string? InitialCandidate, string? ResolvedCandidate, GestureOutcome Outcome,
     IReadOnlyList<string?> MatchingActions);
 
 public sealed record TrayDiagnostic(DateTimeOffset RecordedUtc, DiagnosticProcess Process,
-    bool TrayEnabled, bool NotifyIconVisible, bool QuickActionsEnabled);
+    bool TrayEnabled, bool NotifyIconVisible);
 
 public sealed record StartupDiagnostic(DateTimeOffset RecordedUtc, bool AdminTaskEnabled, int? LastChangeError);
 
 public sealed record LocalDiagnosticReport(int SchemaVersion, DateTimeOffset GeneratedUtc,
     bool StartupShortcutPresent, StartupDiagnostic? AdminStartup,
-    bool? BackgroundRunning, TrayDiagnostic? Tray, GestureDiagnostic? Gesture,
-    bool? PieComponentRunning, PieDiagnostic? QuickActions);
+    bool? BackgroundRunning, TrayDiagnostic? Tray, GestureDiagnostic? Gesture);
 
 public static class LocalDiagnostics
 {
-    public const string PieFile = "quick-actions-health.json";
     public const string GestureFile = "recognition-health.json";
     public const string TrayFile = "tray-health.json";
     public const string StartupFile = "startup-health.json";
@@ -76,14 +67,13 @@ public static class LocalDiagnostics
         StartupDiagnostic? startupSnapshot = null)
     {
         var diagnostics = DirectoryFor(productDirectory);
-        var pie = await ReadAsync<PieDiagnostic>(Path.Combine(productDirectory, "PieMenu", "Integrated", PieFile), token);
         var tray = await ReadAsync<TrayDiagnostic>(Path.Combine(diagnostics, TrayFile), token);
         var gesture = await ReadAsync<GestureDiagnostic>(Path.Combine(diagnostics, GestureFile), token);
         var startup = startupSnapshot ?? await ReadAsync<StartupDiagnostic>(Path.Combine(diagnostics, StartupFile), token);
         var startupFolder = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
         var shortcutExists = startupFolder.Length > 0 && File.Exists(Path.Combine(startupFolder, "GestureSign.lnk"));
-        var report = new LocalDiagnosticReport(1, DateTimeOffset.UtcNow, shortcutExists, startup,
-            tray?.Process?.IsRunning() ?? gesture?.Process?.IsRunning(), tray, gesture, pie?.Process?.IsRunning(), pie);
+        var report = new LocalDiagnosticReport(2, DateTimeOffset.UtcNow, shortcutExists, startup,
+            tray?.Process?.IsRunning() ?? gesture?.Process?.IsRunning(), tray, gesture);
         return JsonSerializer.Serialize(report, Json);
     }
 

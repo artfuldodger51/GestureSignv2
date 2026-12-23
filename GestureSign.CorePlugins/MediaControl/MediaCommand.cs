@@ -24,7 +24,7 @@ internal static class MediaCommand
         MediaOperation.Next => "Media Next Track", MediaOperation.Previous => "Media Previous Track",
         _ => "Media Controls"
     });
-    public static string Text(string key) => IntentLocalization.Format(
+    public static string Text(string key) => SharedLocalization.Format(
         string.IsNullOrWhiteSpace(AppConfig.CultureName) ? CultureInfo.CurrentUICulture.Name : AppConfig.CultureName, key);
 
     public static bool Execute(MediaOperation operation)

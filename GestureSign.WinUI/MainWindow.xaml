@@ -67,9 +67,7 @@
                         <BitmapIconSource x:Key="NavIgnoredIconSource" UriSource="ms-appx:///Assets/Navigation/ignored.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavGestureIconSource" UriSource="ms-appx:///Assets/Navigation/gestures.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavLibraryIconSource" UriSource="ms-appx:///Assets/Navigation/library.png" ShowAsMonochrome="False" />
-                        <BitmapIconSource x:Key="NavQuickActionIconSource" UriSource="ms-appx:///Assets/Navigation/keyboard.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavEdgeIconSource" UriSource="ms-appx:///Assets/Navigation/edge.png" ShowAsMonochrome="False" />
-                        <BitmapIconSource x:Key="NavLearningIconSource" UriSource="ms-appx:///Assets/Navigation/learning.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavOptionsIconSource" UriSource="ms-appx:///Assets/Navigation/options.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavAboutIconSource" UriSource="ms-appx:///Assets/Navigation/about.png" ShowAsMonochrome="False" />
                     </ResourceDictionary>
@@ -92,9 +90,7 @@
                         <BitmapIconSource x:Key="NavIgnoredIconSource" UriSource="ms-appx:///Assets/Navigation/ignored.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavGestureIconSource" UriSource="ms-appx:///Assets/Navigation/gestures.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavLibraryIconSource" UriSource="ms-appx:///Assets/Navigation/library.png" ShowAsMonochrome="False" />
-                        <BitmapIconSource x:Key="NavQuickActionIconSource" UriSource="ms-appx:///Assets/Navigation/keyboard.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavEdgeIconSource" UriSource="ms-appx:///Assets/Navigation/edge.png" ShowAsMonochrome="False" />
-                        <BitmapIconSource x:Key="NavLearningIconSource" UriSource="ms-appx:///Assets/Navigation/learning.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavOptionsIconSource" UriSource="ms-appx:///Assets/Navigation/options.png" ShowAsMonochrome="False" />
                         <BitmapIconSource x:Key="NavAboutIconSource" UriSource="ms-appx:///Assets/Navigation/about.png" ShowAsMonochrome="False" />
                     </ResourceDictionary>
@@ -107,9 +103,7 @@
                         <SymbolIconSource x:Key="NavIgnoredIconSource" Symbol="BlockContact" />
                         <SymbolIconSource x:Key="NavGestureIconSource" Symbol="TouchPointer" />
                         <FontIconSource x:Key="NavLibraryIconSource" Glyph="&#xE8F1;" />
-                        <SymbolIconSource x:Key="NavQuickActionIconSource" Symbol="Keyboard" />
                         <FontIconSource x:Key="NavEdgeIconSource" Glyph="&#xE815;" />
-                        <FontIconSource x:Key="NavLearningIconSource" Glyph="&#xE9D9;" />
                         <SymbolIconSource x:Key="NavOptionsIconSource" Symbol="Setting" />
                         <SymbolIconSource x:Key="NavAboutIconSource" Symbol="Help" />
                     </ResourceDictionary>
@@ -234,19 +228,9 @@
                         <IconSourceElement Width="22" Height="22" IconSource="{ThemeResource NavLibraryIconSource}" />
                     </controls:NavigationViewItem.Icon>
                 </controls:NavigationViewItem>
-                <controls:NavigationViewItem Content="" Tag="quickActions">
-                    <controls:NavigationViewItem.Icon>
-                        <IconSourceElement Width="22" Height="22" IconSource="{ThemeResource NavQuickActionIconSource}" />
-                    </controls:NavigationViewItem.Icon>
-                </controls:NavigationViewItem>
                 <controls:NavigationViewItem Content="" Tag="touchpad">
                     <controls:NavigationViewItem.Icon>
                         <IconSourceElement Width="22" Height="22" IconSource="{ThemeResource NavEdgeIconSource}" />
-                    </controls:NavigationViewItem.Icon>
-                </controls:NavigationViewItem>
-                <controls:NavigationViewItem Content="" Tag="intentLearning">
-                    <controls:NavigationViewItem.Icon>
-                        <IconSourceElement Width="22" Height="22" IconSource="{ThemeResource NavLearningIconSource}" />
                     </controls:NavigationViewItem.Icon>
                 </controls:NavigationViewItem>
                 <controls:NavigationViewItem Content="" Tag="options">

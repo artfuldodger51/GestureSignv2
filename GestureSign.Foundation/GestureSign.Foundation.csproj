@@ -10,6 +10,6 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Localization\Intent\*.json" LogicalName="Intent.%(Filename).json" />
+    <EmbeddedResource Include="Localization\Shared\*.json" LogicalName="Shared.%(Filename).json" />
   </ItemGroup>
 </Project>

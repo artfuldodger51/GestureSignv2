@@ -1,11 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text.Json;
-using GestureSign.PieMenu;
-using GestureSign.Shared;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -23,7 +19,7 @@ public sealed partial class MainWindow
         CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace | CompareOptions.IgnoreWidth | CompareOptions.IgnoreKanaType;
 
     private sealed record AppSearchResult(string Title, string Category, string? Page, string Keywords = "",
-        object? Anchor = null, string? Scope = null, string? MenuName = null)
+        object? Anchor = null, string? Scope = null)
     {
         public string DisplayText => Category.Length == 0 ? Title : $"{Title}  ·  {Category}";
     }
@@ -31,8 +27,6 @@ public sealed partial class MainWindow
     private bool _showGlobalSearch;
     private AppSearchResult? _searchTarget;
     private InputNonClientPointerSource? _titleBarInput;
-    private DateTime _quickMenuSearchStamp;
-    private string[] _quickMenuSearchNames = [];
 
     private void InitializeGlobalSearch()
     {
@@ -209,7 +203,7 @@ public sealed partial class MainWindow
         sender.Text = "";
         sender.ItemsSource = null;
         if (result.Scope is not null) _selectedActionScope = result.Scope;
-        _searchTarget = result.Anchor is not null || result.MenuName is not null ? result : null;
+        _searchTarget = result.Anchor is not null ? result : null;
         var alreadySelected = ReferenceEquals(Navigation.SelectedItem, destination);
         Navigation.SelectedItem = destination;
         if (alreadySelected || _currentNavigationPage != page) ShowPage(page);
@@ -239,7 +233,6 @@ public sealed partial class MainWindow
         foreach (var (tag, title) in pages)
         {
             var keywords = _pageService?.Resolve(tag).ViewModel.Subtitle ?? "";
-            if (tag == IntentLearningPageTag) keywords += " 本地意图学习 AI local intent learning";
             yield return new AppSearchResult(title, "", tag, keywords);
         }
 
@@ -273,39 +266,14 @@ public sealed partial class MainWindow
 
         foreach (var gesture in _legacyData.Gestures)
             yield return new AppSearchResult(GestureDisplayName(gesture), pages["gestures"], "gestures", gesture.Name, gesture.Source);
-
-        foreach (var menu in SearchableQuickMenus())
-            yield return new AppSearchResult(menu, pages["quickActions"], "quickActions", MenuName: menu);
-    }
-
-    private IEnumerable<string> SearchableQuickMenus()
-    {
-        if (!KandoComponentPaths.IsNativePieMenu(_legacyData.Options.KandoExecutablePath)) return [];
-        if (_pieDraft is not null && string.Equals(_pieDraftExecutable, _legacyData.Options.KandoExecutablePath, StringComparison.OrdinalIgnoreCase))
-            return _pieDraft.Document.Menus.Select(menu => menu.Name);
-
-        var file = Path.Combine(KandoComponentPaths.PieMenuConfigurationDirectory, "menus.json");
-        try
-        {
-            var stamp = File.GetLastWriteTimeUtc(file);
-            if (stamp == _quickMenuSearchStamp) return _quickMenuSearchNames;
-            _quickMenuSearchNames = File.Exists(file) ? MenuStorage.Read(file).Menus.Select(menu => menu.Name).ToArray() : [];
-            _quickMenuSearchStamp = stamp;
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidDataException)
-        {
-            _quickMenuSearchNames = [];
-        }
-        return _quickMenuSearchNames;
     }
 
     private IEnumerable<(string Page, string Title, string Keywords, string Anchor)> SearchSettings()
     {
         yield return ("actions", L("手势识别", "Gesture Recognition", "手勢辨識", "제스처 인식"), "识别 后台 recognition daemon", "gesture-recognition");
-        yield return ("options", IntentText("启用鼠标手势", "Enable mouse gestures"), "鼠标 滑鼠 手势 mouse gestures", "mouse-gestures");
-        yield return ("options", IntentText("鼠标手势启动键", "Mouse gesture start buttons"), "鼠标 左键 中键 右键 mouse drawing button", "mouse-gesture-buttons");
+        yield return ("options", SharedText("启用鼠标手势", "Enable mouse gestures"), "鼠标 滑鼠 手势 mouse gestures", "mouse-gestures");
+        yield return ("options", SharedText("鼠标手势启动键", "Mouse gesture start buttons"), "鼠标 左键 中键 右键 mouse drawing button", "mouse-gesture-buttons");
         yield return ("options", L("触摸屏屏蔽区（%）", "Touchscreen blocked areas (%)", "觸控螢幕封鎖區（%）", "터치스크린 차단 영역(%)"), "屏蔽区 触控屏 touch screen blocked area", "touchscreen-blocked-area");
-        yield return (IntentLearningPageTag, IntentText("AI评分", "AI scoring"), "AI 否决 veto score train 本地意图学习", "intent-scoring");
         yield return ("options", L("显示手势轨迹", "Show gesture trail", "顯示手勢軌跡", "제스처 궤적 표시"), "显示手势轨迹 Show gesture trail", "VisualFeedbackWidth");
         yield return ("options", L("显示触发的手势操作", "Show triggered gesture action", "顯示觸發的手勢動作", "실행된 제스처 동작 표시"), "显示触发的手势操作 Show triggered gesture action", "ShowGestureActionHint");
         yield return ("options", L("轨迹透明度", "Trail opacity", "軌跡透明度", "궤적 투명도"), "轨迹透明度 Trail opacity", "Opacity");
@@ -327,7 +295,7 @@ public sealed partial class MainWindow
         yield return ("touchpad", L("启用触控板手势", "Enable touchpad gestures", "啟用觸控板手勢", "터치패드 제스처 사용"), "启用触控板手势 Enable touchpad gestures trackpad 触摸板", "RegisterTouchPad");
         yield return ("touchpad", L("优先使用 Windows 触控板系统手势", "Prefer Windows touchpad gestures", "優先使用 Windows 觸控板系統手勢", "Windows 터치패드 시스템 제스처 우선 사용"), "优先使用 Windows 触控板系统手势 Prefer Windows touchpad gestures", "PreferWindowsTouchPadGestures");
         yield return ("options", GlobalSearchToggleTitle, "搜索 搜尋 search finder", "ShowGlobalSearch");
-        yield return ("options", IntentText("无障碍：显示与操作", "Accessibility: display and interaction"), "无障碍 accessibility screen reader large controls", "accessibility");
+        yield return ("options", SharedText("无障碍：显示与操作", "Accessibility: display and interaction"), "无障碍 accessibility screen reader large controls", "accessibility");
         yield return ("options", L("Windows 启动时运行", "Run at Windows startup", "Windows 啟動時執行", "Windows 시작 시 실행"), "自启动 开机自启 开机启动 startup autostart", "startup");
         yield return ("options", L("以管理员身份启动", "Start as administrator", "以系統管理員身分啟動", "관리자 권한으로 시작"), "管理员 开机 UAC elevated", "admin-startup");
         yield return ("options", L("同步配置到 OneDrive", "Sync configuration to OneDrive", "同步設定到 OneDrive", "구성을 OneDrive에 동기화"), "OneDrive 同步 sync cloud", "onedrive");
@@ -341,7 +309,6 @@ public sealed partial class MainWindow
         yield return ("touchpad", L("触摸屏边缘", "Touchscreen Edges", "觸控螢幕邊緣", "터치스크린 가장자리"), "触摸屏 边缘 触控屏 touchscreen edge", "touchscreen-map");
         yield return ("touchpad", T("桌面边缘鼠标滚轮", "Desktop edge mouse wheel"), "桌面 鼠标 滚轮 滑鼠 mouse wheel desktop scroll", "desktop-wheel-map");
         yield return ("touchpad", "TipTap", "触控板 轻点 tap", "tiptap");
-        yield return ("quickActions", T("环形菜单", "Pie menu"), "环形 圆环 快捷键 悬停 锚定 主题 配色 radial menu shortcut hover anchored theme", "quick-actions-component");
         yield return ("about", T("导出诊断包", "Export diagnostics"), "日志 诊断 导出 触控 触摸 输入 键盘 diagnostic log report", "export-diagnostics");
         yield return ("ignored", T("手势忽略", "Ignored gestures"), "忽略手势 ignored gestures block", "gesture-ignore");
     }

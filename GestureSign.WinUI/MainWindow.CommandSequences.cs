@@ -34,14 +34,14 @@ public sealed partial class MainWindow
             panel.MinWidth = 480;
             panel.Children.Add(new TextBlock
             {
-                Text = IntentText("按列表顺序执行；可在命令之间添加延迟等待。", "Commands run in list order. Insert a delay between commands if needed."),
+                Text = SharedText("按列表顺序执行；可在命令之间添加延迟等待。", "Commands run in list order. Insert a delay between commands if needed."),
                 TextWrapping = TextWrapping.Wrap
             });
             var dialog = new ContentDialog
             {
                 XamlRoot = Root.XamlRoot,
-                Title = IntentText("设置命令", "Set Command") + " · " + DisplayName(action.Name),
-                CloseButtonText = IntentText("完成", "Close"),
+                Title = SharedText("设置命令", "Set Command") + " · " + DisplayName(action.Name),
+                CloseButtonText = SharedText("完成", "Close"),
                 Content = new ScrollViewer { Content = panel, MaxHeight = 500 }
             };
             Task Choose(Func<Task> operation)
@@ -64,7 +64,7 @@ public sealed partial class MainWindow
                 row.Children.Add(new TextBlock
                 {
                     Text = $"{index + 1}. {DisplayName(command.Name)} · {PluginName(command.PluginClass)}" +
-                        (command.IsEnabled ? "" : $" · {IntentText("停用", "Disabled")}"),
+                        (command.IsEnabled ? "" : $" · {SharedText("停用", "Disabled")}"),
                     TextWrapping = TextWrapping.Wrap
                 });
                 var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
@@ -74,17 +74,17 @@ public sealed partial class MainWindow
                     button.Click += async (_, _) => await Choose(operation);
                     buttons.Children.Add(button);
                 }
-                AddButton(IntentText("编辑", "Edit"), () => command.PluginClass == "GestureSign.CorePlugins.Delay.Delay"
+                AddButton(SharedText("编辑", "Edit"), () => command.PluginClass == "GestureSign.CorePlugins.Delay.Delay"
                     ? EditSequenceDelayAsync(action, command) : EditCommandAsync(command));
-                AddButton(IntentText("上移", "Move up"), () => Move(command, -1), index > 0);
-                AddButton(IntentText("下移", "Move down"), () => Move(command, 1), index + 1 < action.Commands.Count);
-                AddButton(IntentText("删除", "Delete"), () => DeleteCommandAsync(action, command));
+                AddButton(SharedText("上移", "Move up"), () => Move(command, -1), index > 0);
+                AddButton(SharedText("下移", "Move down"), () => Move(command, 1), index + 1 < action.Commands.Count);
+                AddButton(SharedText("删除", "Delete"), () => DeleteCommandAsync(action, command));
                 row.Children.Add(buttons);
                 panel.Children.Add(NewCard(row, new Thickness(8)));
             }
             panel.Children.Add(NewInlineButtonsWithContext(
-                (IntentText("添加命令", "Add command"), _ => Choose(() => AddCommandAsync(action, placeholder))),
-                (IntentText("添加延时", "Add delay"), _ => Choose(() => EditSequenceDelayAsync(action, placeholder)))));
+                (SharedText("添加命令", "Add command"), _ => Choose(() => AddCommandAsync(action, placeholder))),
+                (SharedText("添加延时", "Add delay"), _ => Choose(() => EditSequenceDelayAsync(action, placeholder)))));
             await ShowDialogAsync(dialog);
             if (next is null)
                 return;
@@ -113,22 +113,22 @@ public sealed partial class MainWindow
         }
         var milliseconds = new NumberBox
         {
-            Header = IntentText("等待时间（毫秒）", "Wait (milliseconds)"),
+            Header = SharedText("等待时间（毫秒）", "Wait (milliseconds)"),
             Minimum = 0, Maximum = 600000, Value = timeout,
             SmallChange = 100, LargeChange = 1000,
             SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact
         };
         var editor = NewCardPanel(8);
         editor.Children.Add(milliseconds);
-        var enabled = new CheckBox { Content = IntentText("启用", "Enabled"), IsChecked = command?.IsEnabled ?? true };
+        var enabled = new CheckBox { Content = SharedText("启用", "Enabled"), IsChecked = command?.IsEnabled ?? true };
         editor.Children.Add(enabled);
-        if (!await ConfirmDialogAsync(IntentText("延迟等待", "Delay"), editor, IntentText("保存", "Save")))
+        if (!await ConfirmDialogAsync(SharedText("延迟等待", "Delay"), editor, SharedText("保存", "Save")))
             return;
         if (!double.IsFinite(milliseconds.Value) || milliseconds.Value < 0 || milliseconds.Value > 600000)
             return;
         var duration = (int)Math.Round(milliseconds.Value);
         var json = JsonSerializer.Serialize(new { WaitType = 0, Timeout = duration });
-        var name = $"{IntentText("延迟等待", "Delay")} · {duration} ms";
+        var name = $"{SharedText("延迟等待", "Delay")} · {duration} ms";
         if (command is null)
             _legacyData.AddCommand(action, name, "GestureSign.CorePlugins.Delay.Delay", json, enabled.IsChecked == true);
         else
