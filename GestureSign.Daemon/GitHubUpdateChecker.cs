@@ -23,7 +23,7 @@ namespace GestureSign.Daemon
 
     internal sealed class GitHubUpdateChecker : IDisposable
     {
-        private const string LatestReleaseUrl = "https://github.com/Tomclanc/GestureSignv2/releases/latest";
+        private const string LatestReleaseUrl = ProductVersion.RepositoryUrl + "/releases/latest";
         private static readonly HttpClient Client = CreateClient();
         private readonly Timer _timer;
         private int _isChecking;

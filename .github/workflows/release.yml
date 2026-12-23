@@ -1,0 +1,137 @@
+name: Release
+
+# Run by hand to publish a release that installed copies can update to.
+# Pushes that touch the packaging only build and test it; they never publish.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version such as 18.4.30 (leave empty for the next number)
+        required: false
+        type: string
+  push:
+    paths:
+      - .github/workflows/release.yml
+      - installer/**
+      - tools/Set-ProductVersion.ps1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          source_version=$(grep -oP 'string Current = "\K[^"]+' Shared/ProductVersion.cs)
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate -q '.[].tag_name' | grep -P '^v\d+\.\d+\.\d+$' | sed 's/^v//' || true)
+          newest=$(printf '%s\n' "$source_version" $published | sort -V | tail -1)
+          version=${REQUESTED#v}
+          if [[ -z "$version" ]]; then
+            version="${newest%.*}.$(( ${newest##*.} + 1 ))"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Enter a version such as 18.4.30."; exit 1
+          fi
+          if [[ "$version" == "$newest" || "$(printf '%s\n' "$version" "$newest" | sort -V | tail -1)" != "$version" ]]; then
+            echo "::error::$version must be higher than $newest, or installed copies will not update."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version" >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: version
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        architecture: [x64, arm64]
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ARCHITECTURE: ${{ matrix.architecture }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - name: Install WiX
+        run: dotnet tool restore
+      - name: Build installer and portable ZIP
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./tools/Set-ProductVersion.ps1 -Version $env:VERSION
+          $name = "GestureSign-V2-$env:VERSION-$env:ARCHITECTURE"
+          $payload = "$PWD/publish/$env:ARCHITECTURE"
+          New-Item -ItemType Directory -Force release | Out-Null
+          ./installer/Build-GestureSignV2-Msi.ps1 -Architecture $env:ARCHITECTURE -PackageVersion $env:VERSION -PublishDir $payload -OutputMsi "$PWD/release/$name.msi"
+          foreach ($exe in 'GestureSignV2.WinUI.exe', 'Backend/GestureSignV2Daemon.exe') {
+            $found = (Get-Item "$payload/$exe").VersionInfo.FileVersion
+            if ($found -ne "$env:VERSION.0") { throw "$exe reports $found instead of $env:VERSION.0" }
+          }
+          [IO.Compression.ZipFile]::CreateFromDirectory($payload, "$PWD/release/$name-portable.zip")
+      - name: Install and uninstall the MSI
+        if: matrix.architecture == 'x64'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msi = (Get-Item release/*.msi).FullName
+          $log = "$env:RUNNER_TEMP/install.log"
+          $install = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /norestart /l*v `"$log`"" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { Get-Content $log -Tail 60; throw "Install returned $($install.ExitCode)" }
+          # The app uses this entry to decide between an MSI and a portable update.
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+            Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -eq 'GestureSign V2' -and $_.WindowsInstaller -eq 1 }
+          if (!$entry) { throw 'The installed app is not registered.' }
+          if ($entry.DisplayVersion -ne $env:VERSION) { throw "Installed version is $($entry.DisplayVersion)" }
+          if (!$entry.InstallLocation) { throw 'The install location is not registered, so in-app MSI updates would not work.' }
+          foreach ($file in 'GestureSignV2.WinUI.exe', 'GestureSignV2-Updater.exe', 'Backend/GestureSignV2Daemon.exe') {
+            if (!(Test-Path (Join-Path $entry.InstallLocation $file))) { throw "Not installed: $file" }
+          }
+          $remove = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn /norestart" -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "Uninstall returned $($remove.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestureSign-V2-${{ matrix.architecture }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [version, test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          for architecture in x64 arm64; do
+            test -s "release/GestureSign-V2-$VERSION-$architecture.msi"
+            test -s "release/GestureSign-V2-$VERSION-$architecture-portable.zip"
+          done
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "GestureSign V2 $VERSION" --generate-notes --latest

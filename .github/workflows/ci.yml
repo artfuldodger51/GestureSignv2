@@ -3,6 +3,7 @@ name: GestureSign regression CI
 on:
   push:
   pull_request:
+  workflow_call:
 
 jobs:
   regression:

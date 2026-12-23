@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using GestureSign.Shared;
 
 namespace GestureSign.WinUI;
 
@@ -11,8 +12,8 @@ internal sealed record GitHubReleaseInfo(Version Version, string TagName, Uri Re
 
 internal static class GitHubUpdateService
 {
-    private const string ReleaseDownloadBaseUrl = "https://github.com/Tomclanc/GestureSignv2/releases/download";
-    private const string LatestReleaseUrl = "https://github.com/Tomclanc/GestureSignv2/releases/latest";
+    private const string ReleaseDownloadBaseUrl = ProductVersion.RepositoryUrl + "/releases/download";
+    private const string LatestReleaseUrl = ProductVersion.RepositoryUrl + "/releases/latest";
     private static readonly HttpClient Client = CreateClient();
 
     public static async Task<GitHubReleaseInfo> GetLatestReleaseAsync(CancellationToken cancellationToken = default)
