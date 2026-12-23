@@ -8,6 +8,6 @@ GestureSign V2 的 WinUI 3 设置前端，目标框架为 .NET 11，支持 x64 /
 dotnet build .\GestureSign.sln -c Release -p:Platform=x64
 ```
 
-生成 MSI、便携版或 Microsoft Store 包时，请使用 `installer` 目录中的打包脚本。
+生成 MSI 或便携版时，请使用 `installer` 目录中的打包脚本。
 
 GitHub MSI 和便携版使用共享 .NET 11 / Windows App SDK Runtime，打包时剔除运行环境包。正式打包规则与最新下载见[仓库首页](../README.md)。

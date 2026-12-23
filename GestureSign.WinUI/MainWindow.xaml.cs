@@ -75,7 +75,6 @@ public sealed partial class MainWindow : Window
     private const int ActionDeviceMouse = 1 << 2;
     private const int ActionDevicePen = 1 << 3;
     private const int ActionDeviceAll = ActionDeviceTouchScreen | ActionDeviceTouchPad | ActionDeviceMouse | ActionDevicePen;
-    private const string PackagedDaemonExecutionAlias = "GestureSignV2Daemon.exe";
     private const string TouchPadEdgeTopGesture = "TouchPadEdge.Top";
     private const string TouchPadEdgeBottomGesture = "TouchPadEdge.Bottom";
     private const string TouchPadEdgeLeftGesture = "TouchPadEdge.Left";
@@ -5659,19 +5658,6 @@ public sealed partial class MainWindow : Window
             _ => 2
         };
 
-    private static bool IsPackagedInstallation()
-    {
-        try
-        {
-            _ = Windows.ApplicationModel.Package.Current.Id.Name;
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
     private FrameworkElement NewOpenSettingsHotKeyRow(string existingSettings)
     {
         var settings = new TextBox { Text = existingSettings, Visibility = Visibility.Collapsed };
@@ -6674,9 +6660,6 @@ public sealed partial class MainWindow : Window
 
             var document = XDocument.Parse(taskXml);
             var command = (document.Descendants().FirstOrDefault(element => element.Name.LocalName == "Command")?.Value ?? string.Empty).Trim().Trim('"');
-            if (string.Equals(Path.GetFileName(command), PackagedDaemonExecutionAlias, StringComparison.OrdinalIgnoreCase))
-                return true;
-
             return string.Equals(Path.GetFullPath(command.Trim('"')), Path.GetFullPath(FindDaemonPath()), StringComparison.OrdinalIgnoreCase);
         }
         catch
@@ -6879,25 +6862,10 @@ public sealed partial class MainWindow : Window
         XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
         var userSid = WindowsIdentity.GetCurrent().User?.Value
             ?? throw new InvalidOperationException("无法读取当前用户 SID。");
-        var isPackagedInstall = daemonPath.Contains("\\WindowsApps\\", StringComparison.OrdinalIgnoreCase);
 
-        var exec = new XElement(ns + "Exec");
-        if (isPackagedInstall)
-        {
-            var aliasPath = PackagedDaemonExecutionAliasPath();
-            if (!File.Exists(aliasPath))
-                throw new FileNotFoundException("未找到 GestureSign V2 后台启动别名，请重新安装当前版本。", aliasPath);
-            exec.Add(
-                new XElement(ns + "Command", aliasPath)
-            );
-        }
-        else
-        {
-            exec.Add(
-                new XElement(ns + "Command", daemonPath),
-                new XElement(ns + "WorkingDirectory", Path.GetDirectoryName(daemonPath) ?? AppContext.BaseDirectory)
-            );
-        }
+        var exec = new XElement(ns + "Exec",
+            new XElement(ns + "Command", daemonPath),
+            new XElement(ns + "WorkingDirectory", Path.GetDirectoryName(daemonPath) ?? AppContext.BaseDirectory));
 
         return new XDocument(
             new XDeclaration("1.0", "utf-8", null),
@@ -6937,9 +6905,6 @@ public sealed partial class MainWindow : Window
                     new XAttribute("Context", "Author"),
                 exec)));
     }
-
-    private static string PackagedDaemonExecutionAliasPath()
-        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", PackagedDaemonExecutionAlias);
 
     private static string StartupShortcutPath()
         => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "GestureSign.lnk");

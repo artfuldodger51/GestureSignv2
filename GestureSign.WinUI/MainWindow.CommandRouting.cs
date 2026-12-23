@@ -86,11 +86,6 @@ public sealed partial class MainWindow
                 case "웹사이트 열기":
                     Process.Start(new ProcessStartInfo("https://github.com/Tomclanc/GestureSignv2") { UseShellExecute = true });
                     break;
-                case "Windows 应用商店版":
-                case "Microsoft Store":
-                case "Microsoft Store 版本":
-                    Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?productid=9P2WKMHF43PN") { UseShellExecute = true });
-                    break;
                 default:
                     break;
             }

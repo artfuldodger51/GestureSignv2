@@ -103,9 +103,6 @@ packages/
 csx
 *.build.csdef
 
-# Windows Store app package directory
-AppPackages/
-
 # Others
 sql/
 *.Cache
@@ -161,9 +158,6 @@ $RECYCLE.BIN/
 
 # Installer build artifacts
 installer/*.msi
-installer/*.msix
-installer/*.msixbundle
-installer/*.msixupload
 installer/*.zip
 installer/*.wixpdb
 installer/GestureSign.generated.wxs
@@ -174,9 +168,6 @@ installer/GestureSign-Setup.exe
 
 # Bundled locally when producing MSI and portable release assets.
 /GestureSign.WinUI/BundleArtifacts/
-/store-build/
-/store-deps/
-/store-nuget/
 /release-build/
 
 # Local release artifacts

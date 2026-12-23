@@ -1,9 +1,6 @@
 using System;
-using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http;
-using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using GestureSign.Common.Configuration;
@@ -27,7 +24,6 @@ namespace GestureSign.Daemon
     internal sealed class GitHubUpdateChecker : IDisposable
     {
         private const string LatestReleaseUrl = "https://github.com/Tomclanc/GestureSignv2/releases/latest";
-        private const int AppModelErrorNoPackage = 15700;
         private static readonly HttpClient Client = CreateClient();
         private readonly Timer _timer;
         private int _isChecking;
@@ -42,7 +38,7 @@ namespace GestureSign.Daemon
 
         public void Configure()
         {
-            if (IsPackagedProcess() || !AppConfig.CheckForUpdates)
+            if (!AppConfig.CheckForUpdates)
             {
                 _timer.Change(Timeout.Infinite, Timeout.Infinite);
                 return;
@@ -155,20 +151,6 @@ namespace GestureSign.Daemon
             client.DefaultRequestHeaders.UserAgent.ParseAdd("GestureSign-V2-UpdateChecker");
             return client;
         }
-
-        private static bool IsPackagedProcess()
-        {
-            string executablePath = Process.GetCurrentProcess().MainModule.FileName;
-            if (!String.IsNullOrEmpty(executablePath) && executablePath.IndexOf("\\WindowsApps\\", StringComparison.OrdinalIgnoreCase) >= 0)
-                return true;
-
-            int length = 0;
-            int result = GetCurrentPackageFullName(ref length, null);
-            return result != AppModelErrorNoPackage;
-        }
-
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-        private static extern int GetCurrentPackageFullName(ref int packageFullNameLength, StringBuilder packageFullName);
 
         private sealed class GitHubReleaseInfo
         {

@@ -6,8 +6,8 @@ using System.Threading;
 
 namespace GestureSign.Shared;
 
-// Keep user settings outside MSIX's virtualized AppData. Binaries, caches and logs
-// remain installation-specific. Never import an executable or a transient command.
+// MSI and portable copies share these settings. Binaries, caches and logs stay
+// separate. Never import an executable or a transient command.
 internal static class UserConfiguration
 {
     internal const string MutexName = @"Local\GestureSignConfigFileLock";
@@ -22,6 +22,7 @@ internal static class UserConfiguration
         if (File.Exists(Path.Combine(target, ".migrated"))) return target;
 
         var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        // Read once so settings from an old Microsoft Store install are not lost.
         var store = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Packages", "TomClancy.GestureSignV2_8xnhaxsvgazdc", "LocalCache", "Roaming", Product);
         var app = new DirectoryInfo(AppContext.BaseDirectory);

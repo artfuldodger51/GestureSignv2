@@ -121,7 +121,7 @@ $winUiOutputPath = Join-Path $repoRoot.ProviderPath "GestureSign.WinUI\bin\$Arch
 if (Test-Path -LiteralPath $winUiOutputPath) {
     Remove-Item -LiteralPath $winUiOutputPath -Recurse -Force
 }
-& dotnet publish $winUiProject -c Release -r "win-$Architecture" --self-contained false -o $winUiOutputPath /p:Platform=$platformTarget /p:PlatformTarget=$platformTarget /p:StorePackage=false /p:WindowsPackageType=None /m:1 /nr:false /v:minimal
+& dotnet publish $winUiProject -c Release -r "win-$Architecture" --self-contained false -o $winUiOutputPath /p:Platform=$platformTarget /p:PlatformTarget=$platformTarget /p:WindowsPackageType=None /m:1 /nr:false /v:minimal
 if ($LASTEXITCODE -ne 0) {
     throw "WinUI build failed with exit code $LASTEXITCODE"
 }

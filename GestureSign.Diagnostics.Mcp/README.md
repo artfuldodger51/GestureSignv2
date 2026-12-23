@@ -27,13 +27,7 @@ codex mcp add gesturesign -- "C:\Tools\GestureSign MCP\GestureSign.Diagnostics.M
 }
 ```
 
-便携版默认读取 `%LOCALAPPDATA%\GestureSign V2`。若使用商店版，可在 PowerShell 查询应用的包族名称：
-
-```powershell
-Get-AppxPackage TomClancy.GestureSignV2 | Select-Object -ExpandProperty PackageFamilyName
-```
-
-然后给 MCP 进程附加两个参数，`--data-root` 和 `%LOCALAPPDATA%\Packages\<包族名称>\LocalState\GestureSign V2` 的实际完整路径。把这两个值作为独立的参数传入，路径中的环境变量需要先展开。
+默认读取 `%LOCALAPPDATA%\GestureSign V2`。
 
 ## 诊断内容
 

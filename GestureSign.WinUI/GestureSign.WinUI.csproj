@@ -7,9 +7,8 @@
     <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>GestureSign.WinUI</RootNamespace>
-    <!-- Keep the PerMonitorV2 manifest in both unpackaged and MSIX builds.
-         Without it, packaged builds are treated as DPI-unaware on some display
-         configurations and Windows bitmap-scales the entire WinUI window. -->
+    <!-- Keep the PerMonitorV2 manifest. Without it Windows may bitmap-scale
+         the entire WinUI window on some display configurations. -->
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64;ARM64</Platforms>
     <PlatformTarget Condition="'$(PlatformTarget)' == ''">x64</PlatformTarget>
@@ -17,26 +16,19 @@
     <UseWinUI>true</UseWinUI>
     <WinUISDKReferences>false</WinUISDKReferences>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
-    <WindowsPackageType Condition="'$(StorePackage)' != 'true'">None</WindowsPackageType>
-    <WindowsPackageType Condition="'$(StorePackage)' == 'true'">MSIX</WindowsPackageType>
-    <EnableMsixTooling Condition="'$(StorePackage)' == 'true'">true</EnableMsixTooling>
-    <AppxPackageSigningEnabled Condition="'$(StorePackage)' == 'true'">false</AppxPackageSigningEnabled>
+    <WindowsPackageType>None</WindowsPackageType>
     <!-- GitHub MSI/portable builds use shared runtimes to keep downloads small.
          The native .NET apphost and Windows App SDK bootstrapper show the
          appropriate acquisition UI when a required runtime is missing. -->
     <SelfContained>false</SelfContained>
-    <AppHostDotNetSearch Condition="'$(StorePackage)' == 'true'">AppRelative</AppHostDotNetSearch>
-    <AppHostRelativeDotNet Condition="'$(StorePackage)' == 'true'">DotNet</AppHostRelativeDotNet>
-    <WindowsAppSDKSelfContained Condition="'$(StorePackage)' != 'true'">false</WindowsAppSDKSelfContained>
-    <WindowsAppSDKSelfContained Condition="'$(StorePackage)' == 'true'">false</WindowsAppSDKSelfContained>
-    <WindowsAppSDKBootstrapAutoInitializeOptions_OnNoMatch_ShowUI Condition="'$(StorePackage)' != 'true'">true</WindowsAppSDKBootstrapAutoInitializeOptions_OnNoMatch_ShowUI>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <WindowsAppSDKBootstrapAutoInitializeOptions_OnNoMatch_ShowUI>true</WindowsAppSDKBootstrapAutoInitializeOptions_OnNoMatch_ShowUI>
     <PublishSingleFile>false</PublishSingleFile>
     <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
     <Nullable>enable</Nullable>
     <Version>18.4.29.0</Version>
     <AssemblyVersion>18.4.29.0</AssemblyVersion>
     <FileVersion>18.4.29.0</FileVersion>
-    <BackendSourceDir Condition="'$(BackendSourceDir)' == ''">$(MSBuildProjectDirectory)\..\bin\Release</BackendSourceDir>
   </PropertyGroup>
   <ItemGroup>
     <Page Include="MainWindow.xaml" />
@@ -77,35 +69,6 @@
     <Content Include="..\Defaults\Actions.gsa" Link="Defaults\Actions.gsa" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\Defaults\Gestures.gest" Link="Defaults\Gestures.gest" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
-  <ItemGroup Condition="'$(StorePackage)' == 'true'">
-    <Content Include="Assets\Store\**\*.png" />
-    <Content Include="$(BackendSourceDir)\**\*.*"
-             Exclude="$(BackendSourceDir)\**\*.pdb;$(BackendSourceDir)\createdump.exe;$(BackendSourceDir)\clretwrc.dll;$(BackendSourceDir)\mscordaccore*.dll;$(BackendSourceDir)\mscordbi.dll"
-             Link="Backend\%(RecursiveDir)%(Filename)%(Extension)" />
-    <!-- SDK metadata is compile-time input and is invalid as application metadata. -->
-    <Content Remove="**\*.winmd" />
-    <None Remove="**\*.winmd" />
-  </ItemGroup>
-  <Target Name="ValidateStoreDotNetRuntime" BeforeTargets="PrepareForBuild" Condition="'$(StorePackage)' == 'true'">
-    <Error Condition="'$(StoreDotNetRuntimeDir)' == '' Or !Exists('$(StoreDotNetRuntimeDir)\dotnet.exe')"
-           Text="Set StoreDotNetRuntimeDir to the private .NET layout created by installer/Build-GestureSignV2-Store.ps1." />
-  </Target>
-  <Target Name="AddStoreRuntimePayload" BeforeTargets="_ComputeAppxPackagePayload" Condition="'$(StorePackage)' == 'true'">
-    <ItemGroup>
-      <!-- Package the publish apphost, which has the relative runtime path compiled in. -->
-      <_StorePublishAppHost Include="@(PackagingOutputs)"
-                            Condition="'%(PackagingOutputs.Filename)' == 'apphost_publish' And '%(PackagingOutputs.TargetPath)' == '$(AssemblyName).exe'" />
-      <PackagingOutputs Remove="@(PackagingOutputs)"
-                        Condition="'%(PackagingOutputs.Filename)' == 'apphost' And '%(PackagingOutputs.TargetPath)' == '$(AssemblyName).exe'" />
-      <!-- The CLR reads its localized satellite assemblies directly from disk. -->
-      <_StoreRuntimeFile Include="$(StoreDotNetRuntimeDir)\**\*" />
-      <PackagingOutputs Include="@(_StoreRuntimeFile)"
-                         TargetPath="DotNet\%(_StoreRuntimeFile.RecursiveDir)%(_StoreRuntimeFile.Filename)%(_StoreRuntimeFile.Extension)"
-                         OutputGroup="ContentFilesProjectOutputGroup"
-                         MSBuildSourceProjectFile="$(MSBuildProjectFullPath)" />
-    </ItemGroup>
-    <Error Condition="'@(_StorePublishAppHost)' == ''" Text="Publish the Store package to generate the private-runtime apphost." />
-  </Target>
   <Target Name="CopyWinUiXamlResourcesToPublish" AfterTargets="Publish" Condition="'$(PublishDir)' != ''">
     <ItemGroup>
       <WinUiXamlPublishResource Include="$(OutDir)App.xbf;$(OutDir)MainWindow.xbf;$(OutDir)$(AssemblyName).pri" />

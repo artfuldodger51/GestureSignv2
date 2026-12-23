@@ -53,7 +53,7 @@ public sealed partial class MainWindow
         };
         if (_adminStartupToggle is { } adminStartup)
             PublishStartupDiagnostic(adminStartup.IsOn);
-        if (!IsPackagedInstallation()) systemRows.Insert(systemRows.Count - 2, MarkSearchTarget(NewUpdateSettingsRow(options), "updates"));
+        systemRows.Insert(systemRows.Count - 2, MarkSearchTarget(NewUpdateSettingsRow(options), "updates"));
         root.Children.Add(NewSettingsGroup(L("系统", "System", "系統", "시스템"), systemRows.ToArray()));
         return root;
     }

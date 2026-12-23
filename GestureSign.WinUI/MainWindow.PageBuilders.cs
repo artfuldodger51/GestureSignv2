@@ -36,7 +36,6 @@ public sealed partial class MainWindow
         });
         content.Children.Add(NewSmallCommandBar([
             L("打开官网", "Open website", "開啟官網", "웹사이트 열기"),
-            L("Windows 应用商店版", "Microsoft Store", "Microsoft Store 版本", "Microsoft Store"),
             L("发送反馈", "Send feedback", "傳送回饋", "피드백 보내기"),
             L("查看日志", "View logs", "檢視記錄", "로그 보기")
         ]));

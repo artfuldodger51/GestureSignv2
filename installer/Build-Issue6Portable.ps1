@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Path $payload -Force | Out-Null
 $platform = if ($Architecture -eq 'arm64') { 'ARM64' } else { 'x64' }
 & dotnet publish "$repo\GestureSign.Daemon\GestureSign.Daemon.csproj" -c Release -r "win-$Architecture" --self-contained true -o "$payload\Backend" /p:Platform=$platform /p:PlatformTarget=$platform /p:PublishReadyToRun=false /m:1 /nr:false /v:minimal
 if ($LASTEXITCODE -ne 0) { throw 'Daemon publish failed.' }
-& dotnet publish "$repo\GestureSign.WinUI\GestureSign.WinUI.csproj" -c Release -r "win-$Architecture" --self-contained true -o $payload /p:Platform=$platform /p:PlatformTarget=$platform /p:SelfContained=true /p:WindowsAppSDKSelfContained=true /p:WindowsPackageType=None /p:StorePackage=false /p:PublishReadyToRun=false /m:1 /nr:false /v:minimal
+& dotnet publish "$repo\GestureSign.WinUI\GestureSign.WinUI.csproj" -c Release -r "win-$Architecture" --self-contained true -o $payload /p:Platform=$platform /p:PlatformTarget=$platform /p:SelfContained=true /p:WindowsAppSDKSelfContained=true /p:WindowsPackageType=None /p:PublishReadyToRun=false /m:1 /nr:false /v:minimal
 if ($LASTEXITCODE -ne 0) { throw 'WinUI publish failed.' }
 Get-ChildItem -LiteralPath $payload -Recurse -File -Filter '*.pdb' | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
 Copy-Item -LiteralPath $ReadmePath -Destination "$payload\README.txt"

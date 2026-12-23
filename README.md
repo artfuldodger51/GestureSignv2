@@ -15,9 +15,6 @@
   <a href="https://winstall.app/apps/Tomclanc.GestureSignV2">
     <img alt="WinGet" src="https://img.shields.io/badge/winget-Tomclanc.GestureSignV2-0078D4?style=flat-square">
   </a>
-  <a href="https://apps.microsoft.com/store/detail/9P2WKMHF43PN?cid=DevShareMCLPCB">
-    <img alt="Microsoft Store" src="https://img.shields.io/badge/Microsoft%20Store-Download-0078D4?style=flat-square&logo=microsoft">
-  </a>
   <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square">
   <img alt="WinUI 3" src="https://img.shields.io/badge/UI-WinUI%203-0078D4?style=flat-square">
   <img alt="Platform" src="https://img.shields.io/badge/Platform-x64%20%2F%20ARM64-555?style=flat-square">
@@ -112,10 +109,6 @@ GestureSign V2 是基于经典开源项目 [TransposonY/GestureSign](https://git
 
 ## 下载
 
-### Microsoft Store（推荐）
-
-<a href="https://apps.microsoft.com/store/detail/9P2WKMHF43PN?cid=DevShareMCLPCB"><img alt="从 Microsoft Store 获取" width="240px" src="https://get.microsoft.com/images/zh-cn%20dark.svg" /></a>
-
 ### WinGet
 
 GestureSign V2 已发布到 Windows Package Manager，可以直接通过 winget 安装：
@@ -126,7 +119,7 @@ winget install --id Tomclanc.GestureSignV2 --source winget
 
 也可以前往 [Releases](https://github.com/Tomclanc/GestureSignv2/releases/latest) 下载最新便携版。
 
-GitHub 当前版本为 **18.4.29**；Microsoft Store 和 WinGet 的上架进度可能不同，获取此版本请使用下方 GitHub 附件。
+GitHub 当前版本为 **18.4.29**；WinGet 的上架进度可能不同，获取此版本请使用下方 GitHub 附件。
 
 当前版本：
 
@@ -135,7 +128,7 @@ GitHub 当前版本为 **18.4.29**；Microsoft Store 和 WinGet 的上架进度�
 | x64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64-portable.zip) |
 | ARM64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64-portable.zip) |
 
-GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库，商店版随包提供 .NET。便携版解压后运行 `GestureSignV2.WinUI.exe`，升级前退出旧版设置窗口和托盘后台。
+GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库。便携版解压后运行 `GestureSignV2.WinUI.exe`，升级前退出旧版设置窗口和托盘后台。
 
 运行需要对应架构的 .NET 11 Desktop Runtime 和 Windows App SDK Runtime。WinGet 会按清单安装依赖；手动安装或使用便携版时，请先安装所需运行环境。
 
@@ -145,7 +138,7 @@ GitHub 的 MSI 和 ZIP 使用系统共享的 .NET 和 Windows App SDK 运行库�
 
 ### 18.4.29
 
-- 同一 Windows 用户的商店版、MSI 版和便携版共用 `%USERPROFILE%\.GestureSignV2` 下的动作、手势和设置。首次迁移只补齐缺失的文件，保留原配置。
+- 同一 Windows 用户的 MSI 版和便携版共用 `%USERPROFILE%\.GestureSignV2` 下的动作、手势和设置。首次迁移只补齐缺失的文件，保留原配置。
 - 修复部分用户保存选项时遇到的 `0x80070497` 错误。遇到此错误时先备份原配置，再尝试替换。
 - 改进浅色与深色主题切换时的页面显示。
 
@@ -272,10 +265,6 @@ See the [community customization guide](docs/COMMUNITY-CUSTOMIZATION.md#communit
 
 ## Download
 
-### Microsoft Store (recommended)
-
-<a href="https://apps.microsoft.com/store/detail/9P2WKMHF43PN?cid=DevShareMCLPCB"><img alt="Get it from Microsoft Store" width="240px" src="https://get.microsoft.com/images/en-us%20dark.svg" /></a>
-
 ### WinGet
 
 GestureSign V2 is available from Windows Package Manager. Install it with winget:
@@ -286,7 +275,7 @@ winget install --id Tomclanc.GestureSignV2 --source winget
 
 You can also get the latest portable build from [Releases](https://github.com/Tomclanc/GestureSignv2/releases/latest).
 
-The current GitHub release is **18.4.29**. Microsoft Store and WinGet availability may differ; use the GitHub assets below for this version.
+The current GitHub release is **18.4.29**. WinGet availability may differ; use the GitHub assets below for this version.
 
 Current version:
 
@@ -295,7 +284,7 @@ Current version:
 | x64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64-portable.zip) |
 | ARM64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64-portable.zip) |
 
-The GitHub MSI and ZIP use shared .NET and Windows App SDK runtimes. The Store build includes .NET. Extract the portable ZIP and run `GestureSignV2.WinUI.exe`; exit the old settings window and tray daemon before upgrading.
+The GitHub MSI and ZIP use shared .NET and Windows App SDK runtimes. Extract the portable ZIP and run `GestureSignV2.WinUI.exe`; exit the old settings window and tray daemon before upgrading.
 
 The matching .NET 11 Desktop Runtime and Windows App SDK Runtime are required. WinGet installs the declared dependencies; install them separately when using the MSI manually or the portable ZIP.
 
@@ -303,7 +292,7 @@ If the WinGet catalog is behind, install [Windows App Runtime 2.7.2 or a later 2
 
 ### What's new in 18.4.29
 
-- Store, MSI and portable builds now share actions, gestures and settings under `%USERPROFILE%\.GestureSignV2` for the same Windows user. Initial migration copies missing files and leaves the originals in place.
+- MSI and portable builds now share actions, gestures and settings under `%USERPROFILE%\.GestureSignV2` for the same Windows user. Initial migration copies missing files and leaves the originals in place.
 - Fixed a settings save failure (`0x80070497`). The app backs up the original configuration before retrying the replacement.
 - Improved page rendering when switching between light and dark themes.
 
@@ -436,10 +425,6 @@ GestureSign V2 は、クラシックなオープンソースプロジェクト [
 
 ## ダウンロード
 
-### Microsoft Store（推奨）
-
-<a href="https://apps.microsoft.com/store/detail/9P2WKMHF43PN?cid=DevShareMCLPCB"><img alt="Microsoft Store から入手" width="240px" src="https://get.microsoft.com/images/ja%20dark.svg" /></a>
-
 ### WinGet
 
 GestureSign V2 は Windows Package Manager からインストールできます:
@@ -450,7 +435,7 @@ winget install --id Tomclanc.GestureSignV2 --source winget
 
 最新のポータブル版は [Releases](https://github.com/Tomclanc/GestureSignv2/releases/latest) からも入手できます。
 
-GitHub の現在のリリースは **18.4.29** です。Microsoft Store と WinGet では公開時期が異なる場合があるため、このバージョンは以下の GitHub 添付ファイルから入手してください。
+GitHub の現在のリリースは **18.4.29** です。WinGet では公開時期が異なる場合があるため、このバージョンは以下の GitHub 添付ファイルから入手してください。
 
 現在のバージョン:
 
@@ -459,7 +444,7 @@ GitHub の現在のリリースは **18.4.29** です。Microsoft Store と WinG
 | x64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-x64-portable.zip) |
 | ARM64 | [MSI](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64.msi) | [ZIP](https://github.com/Tomclanc/GestureSignv2/releases/download/v18.4.29/GestureSign-V2-18.4.29-arm64-portable.zip) |
 
-GitHub の MSI 版と ZIP 版は共有の .NET と Windows App SDK ランタイムを使用します。ストア版には .NET が含まれます。ZIP を展開し、`GestureSignV2.WinUI.exe` を実行してください。更新前に旧版の設定画面とトレイのバックグラウンドプロセスを終了します。
+GitHub の MSI 版と ZIP 版は共有の .NET と Windows App SDK ランタイムを使用します。ZIP を展開し、`GestureSignV2.WinUI.exe` を実行してください。更新前に旧版の設定画面とトレイのバックグラウンドプロセスを終了します。
 
 対応アーキテクチャの .NET 11 Desktop Runtime と Windows App SDK Runtime が必要です。WinGet は宣言された依存関係をインストールします。MSI を手動でインストールする場合やポータブル版を使用する場合は、必要なランタイムを別途インストールしてください。
 
@@ -467,7 +452,7 @@ WinGet への反映前は、対応する [Windows App Runtime 2.7.2 以降の 2.
 
 ### 18.4.29 の更新内容
 
-- 同じ Windows ユーザーのストア版、MSI 版、ポータブル版で、アクション、ジェスチャー、設定を `%USERPROFILE%\.GestureSignV2` で共有します。初回移行では不足分だけをコピーし、元のファイルを残します。
+- 同じ Windows ユーザーの MSI 版、ポータブル版で、アクション、ジェスチャー、設定を `%USERPROFILE%\.GestureSignV2` で共有します。初回移行では不足分だけをコピーし、元のファイルを残します。
 - 設定の保存時に `0x80070497` が発生した場合、元の設定をバックアップしてから置き換えを再試行します。
 - ライトテーマとダークテーマの切り替え時のページ表示を改善しました。
 

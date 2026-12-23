@@ -303,8 +303,7 @@ public sealed partial class MainWindow
         yield return ("options", L("轨迹颜色", "Trail color", "軌跡色彩", "궤적 색상"), "轨迹 颜色 colour color", "trail-color");
         yield return ("options", L("触控笔按钮", "Pen buttons", "觸控筆按鈕", "펜 버튼"), "笔 压力 pen stylus", "pen-buttons");
         yield return ("options", L("配置文件", "Configuration files", "設定檔", "구성 파일"), "设置 备份 恢复 配置 backup restore export config import", "configuration");
-        if (!IsPackagedInstallation())
-            yield return ("options", T("检查更新", "Check for updates"), "更新 update version", "updates");
+        yield return ("options", T("检查更新", "Check for updates"), "更新 update version", "updates");
         yield return ("touchpad", L("触控板边缘", "Touchpad Edges", "觸控板邊緣", "터치패드 가장자리"), "触控板 边缘 上滑 下滑 touchpad edge", "touchpad-map");
         yield return ("touchpad", L("触摸屏边缘", "Touchscreen Edges", "觸控螢幕邊緣", "터치스크린 가장자리"), "触摸屏 边缘 触控屏 touchscreen edge", "touchscreen-map");
         yield return ("touchpad", T("桌面边缘鼠标滚轮", "Desktop edge mouse wheel"), "桌面 鼠标 滚轮 滑鼠 mouse wheel desktop scroll", "desktop-wheel-map");
