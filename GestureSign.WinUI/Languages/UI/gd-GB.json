@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "TouchpadĠtopĠedgeĠswipeĠleft",
   "Touchpad top edge swipe right": "TouchpadĠtopĠedgeĠswipeĠright",
   "Touchpad top edge tap": "TouchpadJtopJedgeJtap",
+  "Touch-free screen edges (px)": "Oirean sgrìn gun suathadh (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Cha ruig suathaidhean a thòisicheas an-seo aplacaidean, ach obraichidh gluasadan fhathast. Cuiridh 0 oir dheth.",
   "Touchscreen": "Screen-bualadh",
   "Touchscreen Bottom Edge Tap": "Tap touchscreen Bottom Edge",
   "Touchscreen Edges": "Taic-sgrìn",

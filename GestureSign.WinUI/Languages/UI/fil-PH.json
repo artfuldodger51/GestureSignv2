@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Pag-swipe pakaliwa sa itaas na gilid ng Touchpad",
   "Touchpad top edge swipe right": "Pag-swipe pakanan sa itaas na gilid ng Touchpad",
   "Touchpad top edge tap": "Pag-tap sa itaas na gilid ng Touchpad",
+  "Touch-free screen edges (px)": "Mga gilid ng screen na walang touch (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Hindi umaabot sa mga app ang mga touch na nagsisimula rito, pero gumagana pa rin ang mga gesture. Pinapatay ng 0 ang gilid.",
   "Touchscreen": "touch screen",
   "Touchscreen Bottom Edge Tap": "Touchscreen Bottom Edge Tapikin",
   "Touchscreen Edges": "Mga Gilid ng Touchscreen",

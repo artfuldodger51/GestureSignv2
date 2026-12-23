@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Górna krawędź touchpada przesuwa w lewo",
   "Touchpad top edge swipe right": "Górna krawędź touchpada przesuwa w prawo",
   "Touchpad top edge tap": "Dotknięcie na górnej krawędzi touchpada",
+  "Touch-free screen edges (px)": "Krawędzie ekranu bez dotyku (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Dotknięcia zaczynające się tutaj nie docierają do aplikacji, ale gesty działają. 0 wyłącza krawędź.",
   "Touchscreen": "Ekran dotykowy",
   "Touchscreen Bottom Edge Tap": "Dotknij dolnej krawędzi ekranu dotykowego",
   "Touchscreen Edges": "krawędzie ekranu dotykowego",

@@ -98,7 +98,7 @@ internal sealed class LegacyDataStore
         var gesturesRoot = LoadJsonArray(gesturesPath);
         var changedActions = NormalizeBuiltInApplications(actionsRoot);
         changedActions |= NormalizeMatchUsingValues(actionsRoot);
-        changedActions |= EnsureSettingsWindowIgnored(actionsRoot);
+        changedActions |= RemoveBuiltInSettingsWindowIgnore(actionsRoot);
         changedActions |= NormalizeEdgeCommandPlugins(actionsRoot);
         var changedGestures = NormalizeGestureNames(gesturesRoot, actionsRoot, out var changedGestureActions);
         var actionsFromDefaults = IsDefaultsPath(actionsPath);
@@ -313,18 +313,6 @@ internal sealed class LegacyDataStore
 
     public void DeleteApplication(LegacyApplication application)
     {
-        if (IsSettingsWindowIgnore(application.Source))
-        {
-            try
-            {
-                Directory.CreateDirectory(LocalApplicationDataPath());
-                File.WriteAllText(SettingsWindowIgnoreRemovalMarkerPath(), DateTime.UtcNow.ToString("O"));
-            }
-            catch
-            {
-            }
-        }
-
         _actionsRoot.Remove(application.Source);
         SaveActions();
     }
@@ -1085,27 +1073,28 @@ internal sealed class LegacyDataStore
         return changed;
     }
 
-    private static bool EnsureSettingsWindowIgnored(JsonArray root)
+    /// <summary>
+    /// Earlier versions put the settings window on the ignored list by themselves.
+    /// Removes that rule once; a rule the user adds afterwards is kept.
+    /// </summary>
+    private static bool RemoveBuiltInSettingsWindowIgnore(JsonArray root)
     {
-        var existing = root.OfType<JsonObject>().FirstOrDefault(IsSettingsWindowIgnore);
-        if (existing is not null && !string.Equals(existing.StringValue("MatchString", ""), "GestureSignV2.WinUI.exe", StringComparison.OrdinalIgnoreCase))
-        {
-            existing["MatchString"] = "GestureSignV2.WinUI.exe";
-            return true;
-        }
-        if (File.Exists(SettingsWindowIgnoreRemovalMarkerPath()) || existing is not null)
+        var marker = SettingsWindowIgnoreRemovalMarkerPath();
+        if (File.Exists(marker))
             return false;
 
-        root.Add(new JsonObject
+        var rules = root.OfType<JsonObject>().Where(IsSettingsWindowIgnore).ToArray();
+        foreach (var rule in rules)
+            root.Remove(rule);
+        try
         {
-            ["$type"] = "GestureSign.Common.Applications.IgnoredApp, GestureSign.Common",
-            ["Name"] = "GestureSign V2",
-            ["MatchUsing"] = 2,
-            ["MatchString"] = "GestureSignV2.WinUI.exe",
-            ["IsRegEx"] = false,
-            ["IsEnabled"] = true
-        });
-        return true;
+            Directory.CreateDirectory(LocalApplicationDataPath());
+            File.WriteAllText(marker, DateTime.UtcNow.ToString("O"));
+        }
+        catch
+        {
+        }
+        return rules.Length != 0;
     }
 
     private static bool IsSettingsWindowIgnore(JsonObject app)
@@ -1281,6 +1270,10 @@ internal sealed class LegacyDataStore
                 TouchScreenBlockTopPercent = Math.Clamp(settings.IntValue("TouchScreenBlockTopPercent", 0), 0, 45),
                 TouchScreenBlockRightPercent = Math.Clamp(settings.IntValue("TouchScreenBlockRightPercent", 0), 0, 45),
                 TouchScreenBlockBottomPercent = Math.Clamp(settings.IntValue("TouchScreenBlockBottomPercent", 0), 0, 45),
+                TouchScreenShieldLeft = Math.Clamp(settings.IntValue("TouchScreenShieldLeft", 16), 0, 200),
+                TouchScreenShieldTop = Math.Clamp(settings.IntValue("TouchScreenShieldTop", 16), 0, 200),
+                TouchScreenShieldRight = Math.Clamp(settings.IntValue("TouchScreenShieldRight", 16), 0, 200),
+                TouchScreenShieldBottom = Math.Clamp(settings.IntValue("TouchScreenShieldBottom", 16), 0, 200),
                 IgnoreFullScreen = settings.BoolValue("IgnoreFullScreen", false),
                 IgnoreFullScreenVideo = settings.BoolValue("IgnoreFullScreenVideo", false),
                 IgnoreTouchInputWhenUsingPen = settings.BoolValue("IgnoreTouchInputWhenUsingPen", true),
@@ -1492,6 +1485,10 @@ internal sealed record LegacyOptions
     public int TouchScreenBlockTopPercent { get; init; }
     public int TouchScreenBlockRightPercent { get; init; }
     public int TouchScreenBlockBottomPercent { get; init; }
+    public int TouchScreenShieldLeft { get; init; }
+    public int TouchScreenShieldTop { get; init; }
+    public int TouchScreenShieldRight { get; init; }
+    public int TouchScreenShieldBottom { get; init; }
     public bool IgnoreFullScreen { get; init; }
     public bool IgnoreFullScreenVideo { get; init; }
     public bool IgnoreTouchInputWhenUsingPen { get; init; } = true;

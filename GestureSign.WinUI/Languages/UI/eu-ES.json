@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Touchpadaren goiko ertza ezkerrera irristatu",
   "Touchpad top edge swipe right": "Touchpadaren goiko ertza eskuinera irristatu",
   "Touchpad top edge tap": "Touchpadaren goiko ertza tap egin",
+  "Touch-free screen edges (px)": "Ukipenik gabeko pantaila-ertzak (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Hemen hasten diren ukituak ez dira aplikazioetara iristen, baina keinuek funtzionatzen dute. 0 balioak ertza desaktibatzen du.",
   "Touchscreen": "Pantalla ukigarriak",
   "Touchscreen Bottom Edge Tap": "Ukipen-pantaila Beheko ertza Sakatu",
   "Touchscreen Edges": "Pantalla ukigarriaren ertzak",

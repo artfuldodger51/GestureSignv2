@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "lliscar cap a l'esquerra pel costat superior del tàctil",
   "Touchpad top edge swipe right": "lliscar cap a la dreta pel costat superior del tàctil",
   "Touchpad top edge tap": "tocar el costat superior del tàctil",
+  "Touch-free screen edges (px)": "Vores de pantalla sense tacte (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Els tocs que comencen aquí no arriben a les aplicacions, però els gestos funcionen. 0 desactiva la vora.",
   "Touchscreen": "pantalla tàctil",
   "Touchscreen Bottom Edge Tap": "Toqueu la vora inferior de la pantalla tàctil",
   "Touchscreen Edges": "vores de la pantalla tàctil",

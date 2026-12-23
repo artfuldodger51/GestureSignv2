@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Touchpad top edge swipe left",
   "Touchpad top edge swipe right": "Touchpad top edge swipe right",
   "Touchpad top edge tap": "Touchpad top edge tap",
+  "Touch-free screen edges (px)": "Touch-free screen edges (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.",
   "Touchscreen": "Touchscreen",
   "Touchscreen Bottom Edge Tap": "Touchscreen Bottom Edge Tap",
   "Touchscreen Edges": "Touchscreen Edges",

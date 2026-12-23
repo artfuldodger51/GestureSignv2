@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Scorrimento a sinistra dal bordo superiore del touchpad",
   "Touchpad top edge swipe right": "Scorrimento a destra dal bordo superiore del touchpad",
   "Touchpad top edge tap": "Toccare il bordo superiore del touchpad",
+  "Touch-free screen edges (px)": "Bordi dello schermo senza tocco (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "I tocchi che iniziano qui non raggiungono le app, ma i gesti funzionano. 0 disattiva il bordo.",
   "Touchscreen": "Schermo tattile",
   "Touchscreen Bottom Edge Tap": "Tocco sul bordo inferiore del touchscreen",
   "Touchscreen Edges": "Bordi dello schermo tattile",

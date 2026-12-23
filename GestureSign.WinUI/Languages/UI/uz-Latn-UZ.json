@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Touchpad yuqori chekkasidan chapga surish",
   "Touchpad top edge swipe right": "Touchpad yuqori chekkasidan o‘ngga surish",
   "Touchpad top edge tap": "Touchpad yuqori chekkasini bosish",
+  "Touch-free screen edges (px)": "Teginishsiz ekran chetlari (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Shu yerdan boshlangan teginishlar ilovalarga yetmaydi, lekin imo-ishoralar ishlaydi. 0 chetni o‘chiradi.",
   "Touchscreen": "Sensorli ekran",
   "Touchscreen Bottom Edge Tap": "Sensorli ekranning pastki chetiga teging",
   "Touchscreen Edges": "Sensorli ekran chetlari",

@@ -44,7 +44,7 @@ namespace GestureSign.Daemon.Triggers
             var start = e.Points[0][0];
             var bounds = Screen.FromPoint(start).Bounds;
             var scale = Math.Max(1d, DpiHelper.GetScreenDpi(start) / 96d);
-            var zones = TouchScreenEdgeRecognizer.FindZones(bounds, start, scale);
+            var zones = TouchScreenEdgeRecognizer.FindZones(bounds, start, scale, Filtration.TouchScreenEdgeShield.Covers(start));
             if (zones.Count == 0)
                 return;
 

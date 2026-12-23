@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "タッチパッド上端を左にスワイプ",
   "Touchpad top edge swipe right": "タッチパッド上端を右にスワイプ",
   "Touchpad top edge tap": "タッチパッド上端をタップ",
+  "Touch-free screen edges (px)": "タッチ無効の画面端 (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "ここから始まるタッチはアプリに届きませんが、ジェスチャは機能します。0 でその端を無効にします。",
   "Touchscreen": "タッチスクリーン",
   "Touchscreen Bottom Edge Tap": "タッチスクリーン下端タップ",
   "Touchscreen Edges": "タッチスクリーンの端",

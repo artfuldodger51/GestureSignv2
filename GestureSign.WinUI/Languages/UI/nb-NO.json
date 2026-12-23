@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Sveip til venstre på øvre kant av touchpad",
   "Touchpad top edge swipe right": "Sveip til høyre på øvre kant av touchpad",
   "Touchpad top edge tap": "Trykk på øvre kant av touchpad",
+  "Touch-free screen edges (px)": "Berøringsfrie skjermkanter (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Berøringer som starter her, når aldri apper, men bevegelser virker fortsatt. 0 slår av en kant.",
   "Touchscreen": "Berøringsskjerm",
   "Touchscreen Bottom Edge Tap": "Trykk på nedre kant av berøringsskjerm",
   "Touchscreen Edges": "Berøringsskjerm-kanter",

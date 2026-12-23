@@ -176,6 +176,8 @@ public sealed partial class MainWindow : Window
             args.SetObserved();
         };
         _legacyData = LegacyDataStore.Load();
+        // Loading can update the saved rules; a running daemon must use the same ones.
+        _ = NotifyDaemonAsync(DaemonCommand.LoadApplications);
         // WinUI routes exceptions thrown on the UI thread to its own event and then ends the
         // process; without this the settings window vanishes without any trace in the log.
         Application.Current.UnhandledException += (_, args) =>
@@ -5954,7 +5956,7 @@ public sealed partial class MainWindow : Window
         return NewSettingRow(L("触控笔按钮", "Pen buttons", "觸控筆按鈕", "펜 버튼"), null, panel);
     }
 
-    private FrameworkElement NewTouchScreenBlockedAreaRow(LegacyOptions options)
+    private StackPanel NewEdgeSizeEditor(int maximum, string keyPrefix, string keySuffix, int left, int top, int right, int bottom)
     {
         var panel = new StackPanel
         {
@@ -5976,7 +5978,7 @@ public sealed partial class MainWindow : Window
             {
                 Value = value,
                 Minimum = 0,
-                Maximum = 45,
+                Maximum = maximum,
                 SmallChange = 1,
                 SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,
                 NumberFormatter = new Windows.Globalization.NumberFormatting.DecimalFormatter
@@ -5985,22 +5987,34 @@ public sealed partial class MainWindow : Window
                     IsGrouped = false
                 }
             };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(input, label);
             input.ValueChanged += (_, args) =>
             {
                 if (double.IsNaN(args.NewValue) || double.IsInfinity(args.NewValue))
                     return;
-                var percent = Math.Clamp((int)Math.Round(args.NewValue), 0, 45);
-                UpdateOptionAndReload(key, percent.ToString(CultureInfo.InvariantCulture));
+                var size = Math.Clamp((int)Math.Round(args.NewValue), 0, maximum);
+                UpdateOptionAndReload(key, size.ToString(CultureInfo.InvariantCulture));
             };
             item.Children.Add(input);
             panel.Children.Add(item);
         }
 
-        AddSide(L("左", "Left", "左", "왼쪽"), "TouchScreenBlockLeftPercent", options.TouchScreenBlockLeftPercent);
-        AddSide(L("上", "Top", "上", "위쪽"), "TouchScreenBlockTopPercent", options.TouchScreenBlockTopPercent);
-        AddSide(L("右", "Right", "右", "오른쪽"), "TouchScreenBlockRightPercent", options.TouchScreenBlockRightPercent);
-        AddSide(L("下", "Bottom", "下", "아래쪽"), "TouchScreenBlockBottomPercent", options.TouchScreenBlockBottomPercent);
+        AddSide(L("左", "Left", "左", "왼쪽"), keyPrefix + "Left" + keySuffix, left);
+        AddSide(L("上", "Top", "上", "위쪽"), keyPrefix + "Top" + keySuffix, top);
+        AddSide(L("右", "Right", "右", "오른쪽"), keyPrefix + "Right" + keySuffix, right);
+        AddSide(L("下", "Bottom", "下", "아래쪽"), keyPrefix + "Bottom" + keySuffix, bottom);
+        return panel;
+    }
 
+    private FrameworkElement NewTouchScreenShieldRow(LegacyOptions options)
+        => MarkSearchTarget(NewSettingRow(
+            L("屏幕边缘免触控区（px）", "Touch-free screen edges (px)", "螢幕邊緣免觸控區（px）", "터치 차단 화면 가장자리(px)"),
+            L("从这里开始的触摸不会传给应用，但手势仍然有效。0 表示关闭。", "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.", "從這裡開始的觸控不會傳給應用程式，但手勢仍然有效。0 表示關閉。", "여기에서 시작한 터치는 앱에 전달되지 않지만 제스처는 계속 작동합니다. 0이면 꺼집니다."),
+            NewEdgeSizeEditor(200, "TouchScreenShield", "", options.TouchScreenShieldLeft, options.TouchScreenShieldTop, options.TouchScreenShieldRight, options.TouchScreenShieldBottom)), "touchscreen-shield");
+
+    private FrameworkElement NewTouchScreenBlockedAreaRow(LegacyOptions options)
+    {
+        var panel = NewEdgeSizeEditor(45, "TouchScreenBlock", "Percent", options.TouchScreenBlockLeftPercent, options.TouchScreenBlockTopPercent, options.TouchScreenBlockRightPercent, options.TouchScreenBlockBottomPercent);
         return MarkSearchTarget(NewSettingRow(
             L("触摸屏屏蔽区（%）", "Touchscreen blocked areas (%)", "觸控螢幕封鎖區（%）", "터치스크린 차단 영역(%)"),
             L("按屏幕四边分别设置。手势从屏蔽区开始时整轮不识别，触摸仍交给当前应用；全部设为 0 可关闭。", "Set each screen edge independently. Gestures starting in a blocked area are ignored for the whole touch sequence and remain available to the current app. Set all values to 0 to disable.", "依螢幕四邊分別設定。手勢從封鎖區開始時整輪不辨識，觸控仍交給目前應用程式；全部設為 0 可關閉。", "화면 네 가장자리를 각각 설정합니다. 차단 영역에서 시작한 제스처는 해당 터치가 끝날 때까지 인식하지 않고 현재 앱으로 전달합니다. 모두 0이면 비활성화됩니다."),

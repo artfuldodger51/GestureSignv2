@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Përdorimi i sipërm i touchpad-it rrëshqit majtas",
   "Touchpad top edge swipe right": "Përdorimi i sipërm i touchpad-it rrëshqit djathtas",
   "Touchpad top edge tap": "Trokitje në skajin e sipërm të touchpad-it",
+  "Touch-free screen edges (px)": "Skajet e ekranit pa prekje (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Prekjet që nisin këtu nuk arrijnë te aplikacionet, por gjestet funksionojnë. 0 e çaktivizon skajin.",
   "Touchscreen": "Ekrani me prekje",
   "Touchscreen Bottom Edge Tap": "Prekni skajin e poshtëm të ekranit me prekje",
   "Touchscreen Edges": "Kufijtë e ekranit me prekje",

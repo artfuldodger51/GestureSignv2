@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "টাচপ্যাড উপরের প্রান্ত বাম দিকে সোয়াইপ",
   "Touchpad top edge swipe right": "টাচপ্যাড উপরের প্রান্ত ডান দিকে সোয়াইপ",
   "Touchpad top edge tap": "টাচপ্যাড উপরের প্রান্ত ট্যাপ",
+  "Touch-free screen edges (px)": "স্পর্শমুক্ত স্ক্রিন প্রান্ত (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "এখানে শুরু হওয়া স্পর্শ অ্যাপে পৌঁছায় না, তবে অঙ্গভঙ্গি কাজ করে। 0 দিলে প্রান্তটি বন্ধ হয়।",
   "Touchscreen": "টাচস্ক্রিন",
   "Touchscreen Bottom Edge Tap": "টাচস্ক্রিন বটম এজ ট্যাপ",
   "Touchscreen Edges": "টাচস্ক্রিন প্রান্তসমূহ",

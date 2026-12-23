@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Sapuan ke kiri di tepi atas Touchpad",
   "Touchpad top edge swipe right": "Sapuan ke kanan di tepi atas Touchpad",
   "Touchpad top edge tap": "Ketukan di tepi atas Touchpad",
+  "Touch-free screen edges (px)": "Tepi skrin bebas sentuhan (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Sentuhan yang bermula di sini tidak sampai ke aplikasi, tetapi gerak isyarat tetap berfungsi. 0 mematikan tepi.",
   "Touchscreen": "Skrin Sentuh",
   "Touchscreen Bottom Edge Tap": "Skrin sentuh Ketik Tepi Bawah",
   "Touchscreen Edges": "Tepi Skrin Sentuh",

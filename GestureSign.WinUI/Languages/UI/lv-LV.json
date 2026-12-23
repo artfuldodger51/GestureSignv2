@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Skārienpaliktņa augšējās malas pavelciet pa kreisi",
   "Touchpad top edge swipe right": "Skārienpaliktņa augšējās malas pavelciet pa labi",
   "Touchpad top edge tap": "Skārienpaliktņa augšējās malas pieskāriens",
+  "Touch-free screen edges (px)": "Ekrāna malas bez skārieniem (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Pieskārieni, kas sākas šeit, nesasniedz lietotnes, bet žesti darbojas. 0 izslēdz malu.",
   "Touchscreen": "Skārienekrāns",
   "Touchscreen Bottom Edge Tap": "Skārienekrāna apakšējās malas pieskāriens",
   "Touchscreen Edges": "Skārienekrāna malas",

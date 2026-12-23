@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Přejetí doleva po horním okraji touchpadu",
   "Touchpad top edge swipe right": "Přejetí doprava po horním okraji touchpadu",
   "Touchpad top edge tap": "Klepnutí na horní okraj touchpadu",
+  "Touch-free screen edges (px)": "Okraje obrazovky bez dotyku (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Dotyky začínající zde se nedostanou do aplikací, ale gesta fungují dál. 0 okraj vypne.",
   "Touchscreen": "Dotyková obrazovka",
   "Touchscreen Bottom Edge Tap": "Klepněte na spodní okraj dotykové obrazovky",
   "Touchscreen Edges": "Okraje dotykové obrazovky",

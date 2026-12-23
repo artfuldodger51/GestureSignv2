@@ -33,7 +33,7 @@ namespace GestureSign.Daemon.Triggers
         public readonly record struct Zone(Edge Edge, bool Slide, bool Inward);
 
         /// <summary>The edges the start point belongs to, nearest first.</summary>
-        public static List<Zone> FindZones(Rectangle bounds, Point start, double scale)
+        public static List<Zone> FindZones(Rectangle bounds, Point start, double scale, bool shielded = false)
         {
             var zones = new List<Zone>();
             if (bounds.Width <= 0 || bounds.Height <= 0)
@@ -45,7 +45,8 @@ namespace GestureSign.Daemon.Triggers
             var slideHeight = Math.Max(1, bounds.Height * SlideZonePercent / 100);
             // Title-bar buttons live in the top corners. A tap there belongs to
             // the application, while an inward swipe cannot be mistaken for one.
-            var captionButtons = y <= CaptionButtonHeight * scale &&
+            // Touch in the shielded area never reaches those buttons.
+            var captionButtons = !shielded && y <= CaptionButtonHeight * scale &&
                 (x <= CaptionButtonWidth * scale || x >= bounds.Width - CaptionButtonWidth * scale);
 
             var nearest = new[]
@@ -54,7 +55,7 @@ namespace GestureSign.Daemon.Triggers
                 (Edge: Edge.Bottom, Distance: bounds.Height - 1 - y, Slide: slideHeight),
                 (Edge: Edge.Left, Distance: x, Slide: slideWidth),
                 (Edge: Edge.Right, Distance: bounds.Width - 1 - x, Slide: slideWidth)
-            }.OrderBy(item => item.Distance);
+            }.OrderBy(item => item.Distance).ToArray();
 
             var slideTaken = captionButtons;
             foreach (var item in nearest)
@@ -62,7 +63,7 @@ namespace GestureSign.Daemon.Triggers
                 // Only the nearest edge owns taps and slides in a corner.
                 var slide = !slideTaken && item.Distance <= item.Slide;
                 slideTaken |= slide;
-                var inward = item.Distance <= InwardZone * scale;
+                var inward = shielded && item == nearest[0] || item.Distance <= InwardZone * scale;
                 if (slide || inward)
                     zones.Add(new Zone(item.Edge, slide, inward));
             }

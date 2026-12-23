@@ -337,14 +337,38 @@ namespace GestureSign.Common.Configuration
             set { SetValue(nameof(TouchScreenBlockBottomPercent), Math.Clamp(value, 0, 45)); }
         }
 
+        // Depth of the touch-free edge areas in pixels at 100% display scaling.
+        public static int TouchScreenShieldLeft
+        {
+            get { return Math.Clamp(GetValue(nameof(TouchScreenShieldLeft), 16), 0, 200); }
+            set { SetValue(nameof(TouchScreenShieldLeft), Math.Clamp(value, 0, 200)); }
+        }
+
+        public static int TouchScreenShieldTop
+        {
+            get { return Math.Clamp(GetValue(nameof(TouchScreenShieldTop), 16), 0, 200); }
+            set { SetValue(nameof(TouchScreenShieldTop), Math.Clamp(value, 0, 200)); }
+        }
+
+        public static int TouchScreenShieldRight
+        {
+            get { return Math.Clamp(GetValue(nameof(TouchScreenShieldRight), 16), 0, 200); }
+            set { SetValue(nameof(TouchScreenShieldRight), Math.Clamp(value, 0, 200)); }
+        }
+
+        public static int TouchScreenShieldBottom
+        {
+            get { return Math.Clamp(GetValue(nameof(TouchScreenShieldBottom), 16), 0, 200); }
+            set { SetValue(nameof(TouchScreenShieldBottom), Math.Clamp(value, 0, 200)); }
+        }
+
         public static bool IgnoreFullScreen
         {
             get
             {
-                // Touch injection is not accepted consistently by fullscreen games.
-                // Default to passthrough so a fresh installation cannot delay or lose
-                // ordinary game taps while waiting for a multi-finger gesture.
-                return GetValue(nameof(IgnoreFullScreen), true);
+                // Gestures work in every application unless the user excludes it.
+                // Must match the default shown by the settings window.
+                return GetValue(nameof(IgnoreFullScreen), false);
             }
             set
             {

@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Dokunmatik yüzey üst kenar sola kaydırma",
   "Touchpad top edge swipe right": "Dokunmatik yüzey üst kenar sağa kaydırma",
   "Touchpad top edge tap": "Dokunmatik yüzey üst kenara dokunma",
+  "Touch-free screen edges (px)": "Dokunmaya kapalı ekran kenarları (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Burada başlayan dokunuşlar uygulamalara ulaşmaz, ancak hareketler çalışır. 0 kenarı kapatır.",
   "Touchscreen": "Dokunmatik ekran",
   "Touchscreen Bottom Edge Tap": "Dokunmatik Ekranın Alt Kenarına Dokunma",
   "Touchscreen Edges": "Dokunmatik ekran Kenarları",

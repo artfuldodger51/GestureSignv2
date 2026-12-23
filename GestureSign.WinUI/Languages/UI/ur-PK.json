@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "ٹچ پیڈ کے اوپری کنارے بائیں طرف سویپ کریں",
   "Touchpad top edge swipe right": "ٹچ پیڈ کے اوپری کنارے دائیں طرف سویپ کریں",
   "Touchpad top edge tap": "ٹچ پیڈ کے اوپری کنارے ٹیپ کریں",
+  "Touch-free screen edges (px)": "لمس سے آزاد اسکرین کنارے (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "یہاں سے شروع ہونے والے لمس ایپس تک نہیں پہنچتے، لیکن اشارے کام کرتے ہیں۔ 0 کنارے کو بند کرتا ہے۔",
   "Touchscreen": "ٹچ اسکرین",
   "Touchscreen Bottom Edge Tap": "ٹچ اسکرین باٹم ایج ٹیپ",
   "Touchscreen Edges": "ٹچ اسکرین کے کنارے",

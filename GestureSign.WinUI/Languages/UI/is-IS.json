@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Snertiflötur efri jaðar strjúka til vinstri",
   "Touchpad top edge swipe right": "Snertiflötur efri jaðar strjúka til hægri",
   "Touchpad top edge tap": "Snertiflötur efri jaðar banka",
+  "Touch-free screen edges (px)": "Snertilausir skjájaðrar (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Snertingar sem byrja hér berast ekki til forrita en bendingar virka áfram. 0 slekkur á jaðri.",
   "Touchscreen": "Snertiskjár",
   "Touchscreen Bottom Edge Tap": "Snertiskjár Botnbrún Bankaðu á",
   "Touchscreen Edges": "Snertiskjár jaðar",

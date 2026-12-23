@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Jutiklinio kilimėlio viršutinio krašto braukimas į kairę",
   "Touchpad top edge swipe right": "Jutiklinio kilimėlio viršutinio krašto braukimas į dešinę",
   "Touchpad top edge tap": "Jutiklinio kilimėlio viršutinio krašto bakstelėjimas",
+  "Touch-free screen edges (px)": "Ekrano kraštai be lietimo (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Čia prasidedantys prisilietimai nepasiekia programų, bet gestai veikia. 0 išjungia kraštą.",
   "Touchscreen": "Jutiklinis ekranas",
   "Touchscreen Bottom Edge Tap": "Jutiklinio ekrano apatinio krašto bakstelėjimas",
   "Touchscreen Edges": "Jutiklinio ekrano kraštai",

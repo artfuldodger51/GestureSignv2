@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Swipe i'r chwith ar ymyl brig y Pad Cyffwrdd",
   "Touchpad top edge swipe right": "Swipe i'r dde ar ymyl brig y Pad Cyffwrdd",
   "Touchpad top edge tap": "Tap ar ymyl brig y Pad Cyffwrdd",
+  "Touch-free screen edges (px)": "Ymylon sgrin heb gyffwrdd (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Nid yw cyffyrddiadau sy'n dechrau yma yn cyrraedd apiau, ond mae ystumiau'n dal i weithio. Mae 0 yn diffodd ymyl.",
   "Touchscreen": "Sgrin Gyffwrdd",
   "Touchscreen Bottom Edge Tap": "Tap ymyl sgrin gyffwrdd",
   "Touchscreen Edges": "Ymylon Sgrin Gyffwrdd",

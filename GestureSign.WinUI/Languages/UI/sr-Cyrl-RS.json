@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Слајдовање лево са горње ивице додирне плочице",
   "Touchpad top edge swipe right": "Слајдовање десно са горње ивице додирне плочице",
   "Touchpad top edge tap": "Додиривање горње ивице додирне плочице",
+  "Touch-free screen edges (px)": "Ивице екрана без додира (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Додири који почну овде не стижу до апликација, али покрети раде. 0 искључује ивицу.",
   "Touchscreen": "Екран осетљив на додир",
   "Touchscreen Bottom Edge Tap": "Тапните на доњу ивицу екрана осетљивог на додир",
   "Touchscreen Edges": "Ивице екрана осетљивог на додир",

@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Toxunma paneli üst kənarını sola sürüşdür",
   "Touchpad top edge swipe right": "Toxunma paneli üst kənarını sağa sürüşdür",
   "Touchpad top edge tap": "Toxunma paneli üst kənara toxun",
+  "Touch-free screen edges (px)": "Toxunuşsuz ekran kənarları (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Buradan başlayan toxunuşlar tətbiqlərə çatmır, lakin jestlər işləyir. 0 kənarı söndürür.",
   "Touchscreen": "Sensor ekran",
   "Touchscreen Bottom Edge Tap": "Toxunma ekranının alt kənarına toxunun",
   "Touchscreen Edges": "Sensor ekran kənarları",

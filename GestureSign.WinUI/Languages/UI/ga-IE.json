@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Sleamhnú ar chlé ar imeall uachtarach den Pad Teagmhála",
   "Touchpad top edge swipe right": "Sleamhnú ar dheis ar imeall uachtarach den Pad Teagmhála",
   "Touchpad top edge tap": "Beochan ar Imeall Uachtarach den Pad Teagmhála",
+  "Touch-free screen edges (px)": "Imill scáileáin gan tadhall (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Ní shroicheann tadhaill a thosaíonn anseo aipeanna, ach oibríonn gothaí fós. Múchann 0 imeall.",
   "Touchscreen": "Scáileán Teagmhála",
   "Touchscreen Bottom Edge Tap": "Tapáil Imeall Bun an Scáileáin",
   "Touchscreen Edges": "Imeall Scáileán Teagmhála",

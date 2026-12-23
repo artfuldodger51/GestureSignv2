@@ -540,6 +540,11 @@ namespace GestureSign.Daemon.Input
 
         private static bool ShouldPassThroughGestureSignUi(System.Drawing.Point point)
         {
+            // The settings window is an application like any other, except while it
+            // records a gesture and needs the mouse itself.
+            if (PointCapture.Instance.Mode != CaptureMode.Training)
+                return false;
+
             try
             {
                 var targetWindow = SystemWindow.FromPointEx(point.X, point.Y, true, true);

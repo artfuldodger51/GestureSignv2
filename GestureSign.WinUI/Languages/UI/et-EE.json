@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Puutepadi ülemise serva pühkimine vasakule",
   "Touchpad top edge swipe right": "Puutepadi ülemise serva pühkimine paremale",
   "Touchpad top edge tap": "Puutepadi ülemise serva koputus",
+  "Touch-free screen edges (px)": "Puutevabad ekraaniservad (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Siit algavad puudutused rakendusteni ei jõua, kuid žestid töötavad. 0 lülitab serva välja.",
   "Touchscreen": "Puuteseade",
   "Touchscreen Bottom Edge Tap": "Puuteekraani alumine serv",
   "Touchscreen Edges": "Puuteseadme servad",

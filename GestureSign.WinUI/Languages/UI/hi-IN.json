@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "टचपैड ऊपर का किनारा बाएँ स्वाइप करें",
   "Touchpad top edge swipe right": "टचपैड ऊपर का किनारा दाएँ स्वाइप करें",
   "Touchpad top edge tap": "टचपैड ऊपर का किनारा टैप",
+  "Touch-free screen edges (px)": "स्पर्श-मुक्त स्क्रीन किनारे (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "यहाँ से शुरू होने वाले स्पर्श ऐप्स तक नहीं पहुँचते, लेकिन जेस्चर काम करते हैं। 0 किनारे को बंद करता है।",
   "Touchscreen": "टचस्क्रीन",
   "Touchscreen Bottom Edge Tap": "टचस्क्रीन बॉटम एज टैप",
   "Touchscreen Edges": "टचस्क्रीन किनारे",

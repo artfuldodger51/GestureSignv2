@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "터치패드 위쪽 가장자리 왼쪽 스와이프",
   "Touchpad top edge swipe right": "터치패드 위쪽 가장자리 오른쪽 스와이프",
   "Touchpad top edge tap": "터치패드 위쪽 가장자리 탭",
+  "Touch-free screen edges (px)": "터치 차단 화면 가장자리(px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "여기에서 시작한 터치는 앱에 전달되지 않지만 제스처는 계속 작동합니다. 0이면 꺼집니다.",
   "Touchscreen": "터치스크린",
   "Touchscreen Bottom Edge Tap": "터치스크린 아래쪽 가장자리 탭",
   "Touchscreen Edges": "터치스크린 가장자리",

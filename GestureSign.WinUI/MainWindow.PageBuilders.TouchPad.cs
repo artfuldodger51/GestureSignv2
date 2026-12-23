@@ -137,6 +137,7 @@ public sealed partial class MainWindow
             Text = L("触摸屏边缘", "Touchscreen Edges", "觸控螢幕邊緣", "터치스크린 가장자리"),
             Style = BodyStrongTextBlockStyle
         });
+        panel.Children.Add(NewTouchScreenShieldRow(_legacyData.Options));
         panel.Children.Add(NewEdgeMap(TouchScreenEdges(), NewTouchScreenCenter(), rowHeights: [286, 366, 286]));
         return NewCard(panel, new Thickness(14));
     }

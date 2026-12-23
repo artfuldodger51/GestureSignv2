@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Vuốt sang trái ở cạnh trên bàn di chuột",
   "Touchpad top edge swipe right": "Vuốt sang phải ở cạnh trên bàn di chuột",
   "Touchpad top edge tap": "Chạm ở cạnh trên bàn di chuột",
+  "Touch-free screen edges (px)": "Cạnh màn hình không nhận chạm (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Thao tác chạm bắt đầu từ đây không đến ứng dụng, nhưng cử chỉ vẫn hoạt động. 0 để tắt cạnh.",
   "Touchscreen": "Màn hình cảm ứng",
   "Touchscreen Bottom Edge Tap": "Chạm vào cạnh dưới màn hình cảm ứng",
   "Touchscreen Edges": "Các cạnh của màn hình cảm ứng",

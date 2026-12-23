@@ -410,6 +410,35 @@ namespace GestureSign.Common.Applications
             return CanReceiveActivation(hit) ? hit : SystemWindow.DesktopWindow;
         }
 
+        private SystemWindow _exclusionWindow;
+        private RECT _exclusionBounds;
+        private long _exclusionCheckedAt;
+        private bool _isExcluded;
+
+        /// <summary>
+        /// Whether the user keeps gestures out of this window. Asked repeatedly, so
+        /// the answer is reused while the window stays the same.
+        /// </summary>
+        public bool IsTouchScreenGestureExcluded(SystemWindow window)
+        {
+            if (window == null || window.HWnd == IntPtr.Zero)
+                return false;
+            var bounds = window.Rectangle;
+            if (_exclusionWindow?.HWnd != window.HWnd || !bounds.Equals(_exclusionBounds) ||
+                Environment.TickCount64 - _exclusionCheckedAt > 3000)
+            {
+                _isExcluded = IsTouchScreenGestureExcluded(window, GetApplicationFromWindow(window));
+                _exclusionWindow = window;
+                _exclusionBounds = bounds;
+                _exclusionCheckedAt = Environment.TickCount64;
+            }
+            return _isExcluded;
+        }
+
+        private bool IsTouchScreenGestureExcluded(SystemWindow window, IApplication[] applications)
+            => applications.Any(a => a is IgnoredApp && a.IsEnabled) ||
+               ((AppConfig.IgnoreFullScreen || AppConfig.IgnoreFullScreenVideo) && IsFullScreenWindow(window));
+
         /// <summary>
         /// Looks up the actions of several edge gestures for one target without
         /// changing the target of the capture in progress.
@@ -418,8 +447,7 @@ namespace GestureSign.Common.Applications
         {
             var result = new Dictionary<string, List<IAction>>(StringComparer.OrdinalIgnoreCase);
             var apps = applications = GetApplicationFromWindow(target);
-            if (apps.Any(a => a is IgnoredApp && a.IsEnabled) ||
-                ((AppConfig.IgnoreFullScreen || AppConfig.IgnoreFullScreenVideo) && IsFullScreenWindow(target)))
+            if (IsTouchScreenGestureExcluded(target, apps))
                 return result;
 
             var captureWindow = CaptureWindow;

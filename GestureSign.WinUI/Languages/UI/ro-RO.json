@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Glisare la stânga pe marginea de sus a touchpad-ului",
   "Touchpad top edge swipe right": "Glisare la dreapta pe marginea de sus a touchpad-ului",
   "Touchpad top edge tap": "Apăsare pe marginea de sus a touchpad-ului",
+  "Touch-free screen edges (px)": "Margini de ecran fără atingere (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Atingerile care încep aici nu ajung la aplicații, dar gesturile funcționează. 0 dezactivează marginea.",
   "Touchscreen": "Ecran tactil",
   "Touchscreen Bottom Edge Tap": "Marginea inferioară a ecranului tactil Atingeți",
   "Touchscreen Edges": "Marginile ecranului tactil",

@@ -65,7 +65,12 @@ jobs:
       - name: Test native edge-click ownership
         run: dotnet run --project tests/GestureSign.EdgeClickTests/GestureSign.EdgeClickTests.csproj -c Release
       - name: Test touchscreen edge gestures
-        run: dotnet run --project tests/GestureSign.TouchScreenEdgeTests -c Release
+        shell: pwsh
+        run: |
+          dotnet run --project tests/GestureSign.TouchScreenEdgeTests -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/GestureSign.TouchScreenShieldTests -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test touchpad edge release and cursor suppression
         run: dotnet run --project tests/GestureSign.EdgeCursorTests/GestureSign.EdgeCursorTests.csproj -c Release
       - name: Test multi-stage recognition and shared localization

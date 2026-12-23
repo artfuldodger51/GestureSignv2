@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Kosketuslevyn yläreunan pyyhkäisy vasemmalle",
   "Touchpad top edge swipe right": "Kosketuslevyn yläreunan pyyhkäisy oikealle",
   "Touchpad top edge tap": "Kosketuslevyn yläreunan napautus",
+  "Touch-free screen edges (px)": "Kosketusvapaat näytön reunat (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Tästä alkavat kosketukset eivät välity sovelluksille, mutta eleet toimivat. 0 poistaa reunan käytöstä.",
   "Touchscreen": "Kosketusnäyttö",
   "Touchscreen Bottom Edge Tap": "Kosketusnäytön alareuna Kosketus",
   "Touchscreen Edges": "Kosketusnäytön reunat",

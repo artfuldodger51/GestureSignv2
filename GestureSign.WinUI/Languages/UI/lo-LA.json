@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Touchpad ປັດຂອບດ້ານເທິງໄປທາງຊ້າຍ",
   "Touchpad top edge swipe right": "ການປັດຂອບດ້ານເທິງຂອງ Touchpad ໄປທາງຂວາ",
   "Touchpad top edge tap": "ແຕະຂອບດ້ານເທິງຂອງ Touchpad",
+  "Touch-free screen edges (px)": "ຂອບຈໍທີ່ບໍ່ຮັບການສໍາຜັດ (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "ການສໍາຜັດທີ່ເລີ່ມຢູ່ນີ້ຈະບໍ່ໄປເຖິງແອັບ ແຕ່ທ່າທາງຍັງໃຊ້ໄດ້. 0 ປິດຂອບ.",
   "Touchscreen": "ຈໍສໍາຜັດ",
   "Touchscreen Bottom Edge Tap": "ແຕະຂອບຂອບລຸ່ມໜ້າຈໍ",
   "Touchscreen Edges": "ຂອບຈໍສໍາຜັດ",

@@ -463,6 +463,8 @@
   "Touchpad top edge swipe left": "Povlecite levo po zgornjem robu sledilne ploščice",
   "Touchpad top edge swipe right": "Povlecite desno po zgornjem robu sledilne ploščice",
   "Touchpad top edge tap": "Dotik na zgornjem robu sledilne ploščice",
+  "Touch-free screen edges (px)": "Robovi zaslona brez dotika (px)",
+  "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.": "Dotiki, ki se začnejo tukaj, ne dosežejo aplikacij, poteze pa delujejo. 0 izklopi rob.",
   "Touchscreen": "Zaslon na dotik",
   "Touchscreen Bottom Edge Tap": "Dotaknite se spodnjega roba zaslona na dotik",
   "Touchscreen Edges": "Robovi zaslona na dotik",

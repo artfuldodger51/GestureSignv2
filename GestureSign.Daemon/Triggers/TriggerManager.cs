@@ -14,6 +14,7 @@ namespace GestureSign.Daemon.Triggers
         #region Private Variables
 
         private List<Trigger> _triggerList = new List<Trigger>(3);
+        private GestureSign.Daemon.Filtration.TouchScreenEdgeShield _touchScreenEdgeShield;
 
         #endregion
 
@@ -44,6 +45,7 @@ namespace GestureSign.Daemon.Triggers
             AddTrigger(new ContinuousGestureTrigger());
             AddTrigger(new TouchPadEdgeTrigger());
             AddTrigger(new TouchScreenEdgeTrigger());
+            _touchScreenEdgeShield = new GestureSign.Daemon.Filtration.TouchScreenEdgeShield();
         }
 
         #endregion

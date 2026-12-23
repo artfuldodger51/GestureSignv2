@@ -60,6 +60,16 @@ Check(Name(main, 1, corner) == "TouchScreenEdge.Bottom.Right", "nearest edge win
 Check(Name(main, 1, corner, "TouchScreenEdge.Left.Right") == "TouchScreenEdge.Left.Right", "only configured corner gesture is used");
 Check(Name(main, 1, Path((960, 0), (960, 200)), "TouchScreenEdge.Top") == null, "a swipe without an action falls through to drawn gestures");
 
+// A touch-free area deeper than the usual start zone still starts inward swipes.
+string Shielded(params (int, int)[] path)
+{
+    var stroke = Path(path);
+    var zones = TouchScreenEdgeRecognizer.FindZones(main, stroke[0], 1, shielded: true);
+    return TouchScreenEdgeRecognizer.Recognize(zones, stroke, 1, _ => true);
+}
+Check(Shielded((960, 120), (960, 300)) == "TouchScreenEdge.Top.Down", "inward swipe from deep inside a touch-free area");
+Check(Shielded((1900, 6)) == "TouchScreenEdge.Top", "tap over title-bar buttons counts where touch cannot reach them");
+
 var names = TouchScreenEdgeRecognizer.GestureNames(Enum.GetValues<TouchScreenEdgeRecognizer.Edge>()
     .Select(edge => new TouchScreenEdgeRecognizer.Zone(edge, true, true))).ToList();
 Check(names.Count == 16 && names.Distinct().Count() == 16, "four edges with a tap, two slides and an inward swipe each");
