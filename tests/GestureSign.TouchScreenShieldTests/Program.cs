@@ -46,6 +46,23 @@ internal static class Program
         Check(WindowFromPoint(covered) == shield.Handle, "the shield is ready for the next touch");
 
         app.Reset();
+        Swipe(covered, new Point(covered.X + 3, covered.Y + 2));
+        Check(app.TouchDowns == 1 && app.TouchUps == 1, $"a tap on the shield reaches the application exactly once ({app.TouchDowns}/{app.TouchUps})");
+        Check(app.LastTouch == covered, "the tap arrives where the finger was");
+        Check(app.Clicks == 1, "the tap presses what is underneath");
+        shield.RefreshPassThrough();
+        Check(WindowFromPoint(covered) == shield.Handle, "swipes are caught again after a tap");
+        app.Reset();
+        Swipe(covered, open);
+        Check(app.TouchMessages == 0 && app.MouseMessages == 0, "a swipe after a tap stays away from the application");
+        app.Reset();
+        Swipe(covered, covered, 900);
+        Check(app.RightClicks == 1 && app.Clicks == 0, "press and hold opens the context menu");
+        MouseMoveTo(new Point(app.Left + 300, app.Bottom - 20));
+        Pump(100);
+        shield.RefreshPassThrough();
+
+        app.Reset();
         MouseMoveTo(covered);
         Pump(100);
         mouse_event(0x0002, 0, 0, 0, IntPtr.Zero);
@@ -58,12 +75,17 @@ internal static class Program
         Pump(100);
         shield.RefreshPassThrough();
         Check(WindowFromPoint(covered) == shield.Handle, "touch is caught again after the mouse has left");
-        Console.WriteLine($"PASS: {_checks} touch-free screen edge checks with real input.");
+        Console.WriteLine($"PASS: {_checks} swipe-only screen edge checks with real input.");
     }
 
-    private static void Swipe(Point from, Point to)
+    private static void Swipe(Point from, Point to, int holdMilliseconds = 0)
     {
         Inject(from, POINTER_FLAGS.DOWN | POINTER_FLAGS.INRANGE | POINTER_FLAGS.INCONTACT);
+        for (var held = 0; held < holdMilliseconds; held += 50)
+        {
+            Inject(from, POINTER_FLAGS.UPDATE | POINTER_FLAGS.INRANGE | POINTER_FLAGS.INCONTACT);
+            Pump(30);
+        }
         for (var step = 1; step <= 10; step++)
             Inject(new Point(from.X + (to.X - from.X) * step / 10, from.Y + (to.Y - from.Y) * step / 10),
                 POINTER_FLAGS.UPDATE | POINTER_FLAGS.INRANGE | POINTER_FLAGS.INCONTACT);
@@ -103,7 +125,8 @@ internal static class Program
 
     private sealed class AppWindow : Form
     {
-        public int TouchMessages, MouseMessages, Clicks;
+        public int TouchMessages, TouchDowns, TouchUps, MouseMessages, Clicks, RightClicks;
+        public Point LastTouch;
 
         public AppWindow()
         {
@@ -114,13 +137,20 @@ internal static class Program
             TopMost = true;
         }
 
-        public void Reset() => TouchMessages = MouseMessages = Clicks = 0;
+        public void Reset() => TouchMessages = TouchDowns = TouchUps = MouseMessages = Clicks = RightClicks = 0;
 
         protected override void WndProc(ref Message message)
         {
             if (message.Msg is 0x0245 or 0x0246 or 0x0247) TouchMessages++;
             if (message.Msg is >= 0x0200 and <= 0x020E) MouseMessages++;
+            if (message.Msg == 0x0246)
+            {
+                TouchDowns++;
+                LastTouch = new Point((short)message.LParam.ToInt64(), (short)(message.LParam.ToInt64() >> 16));
+            }
+            if (message.Msg == 0x0247) TouchUps++;
             if (message.Msg == 0x0202) Clicks++;
+            if (message.Msg == 0x0205) RightClicks++;
             base.WndProc(ref message);
         }
     }

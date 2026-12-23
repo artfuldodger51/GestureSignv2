@@ -725,8 +725,8 @@ public sealed partial class MainWindow
             ], InwardSwipe(TouchScreenEdgeRightInwardGesture))
         ];
 
-    private TouchPadEdgeAction InwardSwipe(string gestureName)
-        => new(InwardSwipeText(), gestureName, BuiltInGestureDisplayName(gestureName));
+    private TouchPadEdgeAction? InwardSwipe(string gestureName)
+        => IsTaskbarInwardSwipe(gestureName) ? null : new(InwardSwipeText(), gestureName, BuiltInGestureDisplayName(gestureName));
 
     private FrameworkElement NewTouchPadEdgeMarker(TouchPadEdgeMarker marker)
     {

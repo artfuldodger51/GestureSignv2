@@ -1288,7 +1288,7 @@ namespace GestureSign.Daemon.Input
             foreach (var inputPoint in points)
             {
                 var point = inputPoint.Point;
-                // Title-bar buttons under the touch-free edge cannot be tapped anyway.
+                // The edge area hands taps on to title-bar buttons by itself.
                 if (Filtration.TouchScreenEdgeShield.Covers(point))
                     continue;
                 if (IsSystemCaptionButton(point) || IsScreenCornerCaptionFallback(point))

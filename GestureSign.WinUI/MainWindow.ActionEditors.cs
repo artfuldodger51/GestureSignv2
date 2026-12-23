@@ -1,3 +1,4 @@
+using GestureSign.Foundation.Input;
 using System.Text.Json.Nodes;
 using System;
 using System.Collections.Generic;
@@ -243,7 +244,7 @@ public sealed partial class MainWindow
         }
         void GestureChanged(string gestureName, bool hasMultiContactStage)
         {
-            multiFingerGesture = hasMultiContactStage || BuiltInGestureIndex(gestureName) >= 25;
+            multiFingerGesture = hasMultiContactStage || BuiltInGestureIndex(gestureName) is >= 25 and <= 36;
             RefreshMouseSettings();
         }
         deviceSelector.Mouse.Checked += (_, _) => RefreshMouseSettings();
@@ -440,10 +441,14 @@ public sealed partial class MainWindow
         {
             for (var index = first; index <= last; index++)
             {
+                var name = BuiltInGestureNameFromIndex(index);
+                // Still shown for an action that already uses it.
+                if (IsTaskbarInwardSwipe(name) && !string.Equals(name, initialName, StringComparison.OrdinalIgnoreCase))
+                    continue;
                 picker.Items.Add(new ComboBoxItem
                 {
                     Content = BuiltInGestureDisplayNameFromIndex(index),
-                    Tag = BuiltInGestureNameFromIndex(index)
+                    Tag = name
                 });
             }
         }
@@ -632,6 +637,17 @@ public sealed partial class MainWindow
 
     private string InwardSwipeDisplayName(string edge)
         => $"{L("触摸屏", "Touchscreen", "觸控螢幕", "터치스크린")} · {edge} · {InwardSwipeText()}";
+
+    /// <summary>Swiping in from the taskbar's side is left to the taskbar.</summary>
+    private static bool IsTaskbarInwardSwipe(string gestureName)
+        => gestureName == TaskbarSide.Current() switch
+        {
+            TaskbarSide.Top => TouchScreenEdgeTopInwardGesture,
+            TaskbarSide.Bottom => TouchScreenEdgeBottomInwardGesture,
+            TaskbarSide.Left => TouchScreenEdgeLeftInwardGesture,
+            TaskbarSide.Right => TouchScreenEdgeRightInwardGesture,
+            _ => null
+        };
 
     private string InwardSwipeText()
         => L("向内滑动", "Swipe Inward", "向內滑動", "안쪽으로 스와이프");

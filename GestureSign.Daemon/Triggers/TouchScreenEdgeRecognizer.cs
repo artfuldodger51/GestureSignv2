@@ -19,7 +19,7 @@ namespace GestureSign.Daemon.Triggers
         // Inward swipes must really start at the edge, so that ordinary strokes
         // drawn near it are left alone.
         private const double InwardZone = 48;
-        private const double MaxTapTravel = 30;
+        internal const double MaxTapTravel = 30;
         private const double MinSwipeTravel = 60;
         private const double DominanceRatio = 1.2;
         // Direct distance divided by the finger's path. Rejects L shapes and
@@ -32,8 +32,11 @@ namespace GestureSign.Daemon.Triggers
 
         public readonly record struct Zone(Edge Edge, bool Slide, bool Inward);
 
-        /// <summary>The edges the start point belongs to, nearest first.</summary>
-        public static List<Zone> FindZones(Rectangle bounds, Point start, double scale, bool shielded = false)
+        /// <summary>
+        /// The edges the start point belongs to, nearest first. Swiping in from the
+        /// taskbar's side is left to the taskbar.
+        /// </summary>
+        public static List<Zone> FindZones(Rectangle bounds, Point start, double scale, bool shielded = false, string taskbarSide = null)
         {
             var zones = new List<Zone>();
             if (bounds.Width <= 0 || bounds.Height <= 0)
@@ -45,8 +48,7 @@ namespace GestureSign.Daemon.Triggers
             var slideHeight = Math.Max(1, bounds.Height * SlideZonePercent / 100);
             // Title-bar buttons live in the top corners. A tap there belongs to
             // the application, while an inward swipe cannot be mistaken for one.
-            // Touch in the shielded area never reaches those buttons.
-            var captionButtons = !shielded && y <= CaptionButtonHeight * scale &&
+            var captionButtons = y <= CaptionButtonHeight * scale &&
                 (x <= CaptionButtonWidth * scale || x >= bounds.Width - CaptionButtonWidth * scale);
 
             var nearest = new[]
@@ -57,13 +59,15 @@ namespace GestureSign.Daemon.Triggers
                 (Edge: Edge.Right, Distance: bounds.Width - 1 - x, Slide: slideWidth)
             }.OrderBy(item => item.Distance).ToArray();
 
+            bool IsTaskbar(Edge edge) => edge.ToString() == taskbarSide;
+            var shieldedEdge = shielded ? nearest.First(item => !IsTaskbar(item.Edge)).Edge : (Edge?)null;
             var slideTaken = captionButtons;
             foreach (var item in nearest)
             {
                 // Only the nearest edge owns taps and slides in a corner.
                 var slide = !slideTaken && item.Distance <= item.Slide;
                 slideTaken |= slide;
-                var inward = shielded && item == nearest[0] || item.Distance <= InwardZone * scale;
+                var inward = !IsTaskbar(item.Edge) && (item.Edge == shieldedEdge || item.Distance <= InwardZone * scale);
                 if (slide || inward)
                     zones.Add(new Zone(item.Edge, slide, inward));
             }

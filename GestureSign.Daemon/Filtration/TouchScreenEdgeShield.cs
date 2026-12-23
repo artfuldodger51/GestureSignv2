@@ -4,6 +4,8 @@ using GestureSign.Common.Input;
 using GestureSign.Common.Log;
 using GestureSign.Daemon.Input;
 using GestureSign.Daemon.Native;
+using GestureSign.Daemon.Triggers;
+using GestureSign.Foundation.Input;
 using ManagedWinapi.Windows;
 using System;
 using System.Collections.Generic;
@@ -15,10 +17,10 @@ using System.Windows.Forms;
 namespace GestureSign.Daemon.Filtration
 {
     /// <summary>
-    /// Keeps touches that start at a screen edge away from the applications
+    /// Keeps swipes that start at a screen edge away from the applications
     /// underneath. Invisible windows along the edges receive the whole touch,
     /// while gestures are still read from the touchscreen's raw input.
-    /// Mouse and pen input passes through.
+    /// Taps are handed on, and mouse and pen input passes through.
     /// </summary>
     internal sealed class TouchScreenEdgeShield : IDisposable
     {
@@ -40,7 +42,7 @@ namespace GestureSign.Daemon.Filtration
             _timer.Start();
         }
 
-        /// <summary>Whether touch at this point is currently kept from applications.</summary>
+        /// <summary>Whether swipes from this point are currently kept from applications.</summary>
         public static bool Covers(Point point) => _activeAreas.Any(area => area.Contains(point));
 
         private void Poll()
@@ -77,7 +79,7 @@ namespace GestureSign.Daemon.Filtration
             {
                 Clear();
                 foreach (var area in layout)
-                    _windows.Add(new ShieldWindow(area));
+                    _windows.Add(new ShieldWindow(area, LetTapThrough));
                 _layout = layout;
                 _activeAreas = layout;
                 Logging.LogMessage($"TouchScreen edge shield updated. Areas={string.Join(";", layout)}");
@@ -91,7 +93,56 @@ namespace GestureSign.Daemon.Filtration
         private static bool IsActive()
             => AppConfig.RegisterTouchScreen &&
                PointCapture.Instance.Mode == CaptureMode.Normal &&
-               !ApplicationManager.Instance.IsTouchScreenGestureExcluded(SystemWindow.ForegroundWindow);
+               IsUsable(SystemWindow.ForegroundWindow);
+
+        /// <summary>
+        /// Windows does not let taps be handed on to an application that runs as
+        /// administrator while GestureSign does not, so its edges stay untouched.
+        /// </summary>
+        private static bool IsUsable(SystemWindow foreground)
+            => !ApplicationManager.Instance.IsTouchScreenGestureExcluded(foreground) &&
+               (Environment.IsPrivilegedProcess || foreground == null || !IsElevated(foreground.HWnd));
+
+        private static bool IsElevated(IntPtr window)
+        {
+            const int processQueryLimitedInformation = 0x1000, tokenQuery = 0x8, tokenElevation = 20, accessDenied = 5;
+            GetWindowThreadProcessId(window, out var processId);
+            var process = OpenProcess(processQueryLimitedInformation, false, processId);
+            if (process == IntPtr.Zero)
+                return false;
+            try
+            {
+                if (!OpenProcessToken(process, tokenQuery, out var token))
+                    return Marshal.GetLastWin32Error() == accessDenied;
+                try
+                {
+                    return GetTokenInformation(token, tokenElevation, out var elevated, sizeof(int), out _) && elevated != 0;
+                }
+                finally
+                {
+                    CloseHandle(token);
+                }
+            }
+            finally
+            {
+                CloseHandle(process);
+            }
+        }
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+        [DllImport("kernel32.dll")]
+        private static extern IntPtr OpenProcess(int access, bool inherit, uint processId);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        private static extern bool OpenProcessToken(IntPtr process, int access, out IntPtr token);
+
+        [DllImport("advapi32.dll")]
+        private static extern bool GetTokenInformation(IntPtr token, int kind, out int value, int size, out int returned);
+
+        [DllImport("kernel32.dll")]
+        private static extern bool CloseHandle(IntPtr handle);
 
         private static Rectangle[] Layout(int[] sizes)
         {
@@ -101,12 +152,14 @@ namespace GestureSign.Daemon.Filtration
                 AppConfig.TouchScreenBlockLeftPercent, AppConfig.TouchScreenBlockTopPercent,
                 AppConfig.TouchScreenBlockRightPercent, AppConfig.TouchScreenBlockBottomPercent
             };
+            // Swiping in from the taskbar's side belongs to the taskbar.
+            var taskbar = Array.IndexOf(new[] { TaskbarSide.Left, TaskbarSide.Top, TaskbarSide.Right, TaskbarSide.Bottom }, TaskbarSide.Current());
             var areas = new List<Rectangle>();
             foreach (var screen in Screen.AllScreens)
             {
                 var bounds = screen.Bounds;
                 var scale = Math.Max(1d, DpiHelper.GetScreenDpi(new Point(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2)) / 96d);
-                int Size(int side, int limit) => excluded[side] > 0 ? 0 : Math.Min(limit / 3, (int)Math.Round(sizes[side] * scale));
+                int Size(int side, int limit) => excluded[side] > 0 || side == taskbar ? 0 : Math.Min(limit / 3, (int)Math.Round(sizes[side] * scale));
                 int left = Size(0, bounds.Width), top = Size(1, bounds.Height), right = Size(2, bounds.Width), bottom = Size(3, bounds.Height);
                 if (left > 0) areas.Add(new Rectangle(bounds.Left, bounds.Top, left, bounds.Height));
                 if (top > 0) areas.Add(new Rectangle(bounds.Left, bounds.Top, bounds.Width, top));
@@ -114,6 +167,13 @@ namespace GestureSign.Daemon.Filtration
                 if (bottom > 0) areas.Add(new Rectangle(bounds.Left, bounds.Bottom - bottom, bounds.Width, bottom));
             }
             return areas.ToArray();
+        }
+
+        /// <summary>Two strips overlap in a corner, so all of them have to step aside.</summary>
+        private void LetTapThrough(Point point)
+        {
+            foreach (var window in _windows)
+                window.LetTapThrough(point);
         }
 
         private void Clear()
@@ -146,19 +206,25 @@ namespace GestureSign.Daemon.Filtration
             private const int WM_POINTERDOWN = 0x246;
             private const int WM_POINTERUP = 0x247;
             private const int WM_POINTERACTIVATE = 0x24B;
+            private const int WM_POINTERCAPTURECHANGED = 0x24C;
+            private const int PointerCanceled = 0x8000;
             private const int MA_NOACTIVATE = 3;
             private const int PT_TOUCH = 2;
             private const int CURSOR_SHOWING = 1;
             private const int PenPassThroughMilliseconds = 1500;
+            private const int TapPassThroughMilliseconds = 150;
             // Hit testing needs a layered window that is not entirely transparent.
             private const double Invisible = 1d / 255;
 
             private readonly Rectangle _area;
             private bool _passThrough;
-            private long _penPassThroughUntil;
+            private readonly TouchTapTracker _taps = new TouchTapTracker();
+            private readonly Action<Point> _letTapThrough;
+            private long _passThroughUntil;
 
-            public ShieldWindow(Rectangle area)
+            public ShieldWindow(Rectangle area, Action<Point> letTapThrough = null)
             {
+                _letTapThrough = letTapThrough ?? LetTapThrough;
                 _area = area;
                 AutoScaleMode = AutoScaleMode.None;
                 FormBorderStyle = FormBorderStyle.None;
@@ -197,10 +263,49 @@ namespace GestureSign.Daemon.Filtration
                     NativeMethods.SWP.SWP_NOACTIVATE | NativeMethods.SWP.SWP_NOOWNERZORDER);
             }
 
-            /// <summary>Catches touch again once the mouse or pen has left.</summary>
+            public void LetTapThrough(Point point)
+            {
+                if (_area.Contains(point) && IsHandleCreated)
+                    PassThroughFor(TapPassThroughMilliseconds);
+            }
+
+            private void PassThroughFor(int milliseconds)
+            {
+                _passThroughUntil = Math.Max(_passThroughUntil, Environment.TickCount64 + milliseconds);
+                SetPassThrough(true);
+            }
+
+            private void TrackTap(ref Message message)
+            {
+                var id = (uint)(message.WParam.ToInt64() & 0xffff);
+                var flags = (message.WParam.ToInt64() >> 16) & 0xffff;
+                var point = new Point((short)(message.LParam.ToInt64() & 0xffff), (short)((message.LParam.ToInt64() >> 16) & 0xffff));
+                switch (message.Msg)
+                {
+                    case WM_POINTERDOWN:
+                        // A handed-on tap must never be handed on again.
+                        if (!_passThrough)
+                            _taps.Down(id, point, Environment.TickCount64,
+                                TouchScreenEdgeRecognizer.MaxTapTravel * Math.Max(1d, DpiHelper.GetScreenDpi(point) / 96d));
+                        break;
+                    case WM_POINTERUPDATE:
+                        _taps.Move(id, point);
+                        break;
+                    case WM_POINTERUP when (flags & PointerCanceled) != 0:
+                        _taps.Cancel(id);
+                        break;
+                    case WM_POINTERUP:
+                        var tap = _taps.Up(id, point, Environment.TickCount64, out var start);
+                        if (tap != TouchTap.None)
+                            TouchTapReplay.Send(start, tap == TouchTap.LongPress, () => _letTapThrough(start));
+                        break;
+                }
+            }
+
+            /// <summary>Catches touch again once a tap, the mouse or the pen has passed.</summary>
             public void RefreshPassThrough()
             {
-                if (!_passThrough || Environment.TickCount64 < _penPassThroughUntil)
+                if (!_passThrough || Environment.TickCount64 < _passThroughUntil)
                     return;
                 var cursor = new CursorInfo { Size = Marshal.SizeOf<CursorInfo>() };
                 // Windows hides the cursor while the screen is being touched.
@@ -226,14 +331,16 @@ namespace GestureSign.Daemon.Filtration
                     case WM_POINTERUPDATE:
                     case WM_POINTERUP:
                         if (GetPointerType((uint)(message.WParam.ToInt64() & 0xffff), out var type) && type != PT_TOUCH)
-                        {
-                            _penPassThroughUntil = Environment.TickCount64 + PenPassThroughMilliseconds;
-                            SetPassThrough(true);
-                        }
+                            PassThroughFor(PenPassThroughMilliseconds);
+                        else
+                            TrackTap(ref message);
                         // Not forwarding the message also keeps Windows from
                         // turning the touch into mouse input.
                         message.Result = IntPtr.Zero;
                         return;
+                    case WM_POINTERCAPTURECHANGED:
+                        _taps.Cancel((uint)(message.WParam.ToInt64() & 0xffff));
+                        break;
                     case WM_POINTERACTIVATE:
                     case WM_MOUSEACTIVATE:
                         message.Result = new IntPtr(MA_NOACTIVATE);

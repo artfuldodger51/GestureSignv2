@@ -19,6 +19,7 @@ using System.IO.Pipes;
 using System.Linq;
 using System.Runtime.InteropServices;
 using GestureSign.Shared;
+using GestureSign.Foundation.Input;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
@@ -5956,7 +5957,7 @@ public sealed partial class MainWindow : Window
         return NewSettingRow(L("触控笔按钮", "Pen buttons", "觸控筆按鈕", "펜 버튼"), null, panel);
     }
 
-    private StackPanel NewEdgeSizeEditor(int maximum, string keyPrefix, string keySuffix, int left, int top, int right, int bottom)
+    private StackPanel NewEdgeSizeEditor(int maximum, string keyPrefix, string keySuffix, int left, int top, int right, int bottom, string? hiddenSide = null)
     {
         var panel = new StackPanel
         {
@@ -5965,8 +5966,11 @@ public sealed partial class MainWindow : Window
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        void AddSide(string label, string key, int value)
+        void AddSide(string label, string side, int value)
         {
+            if (side == hiddenSide)
+                return;
+            var key = keyPrefix + side + keySuffix;
             var item = new StackPanel { Spacing = 4, Width = 82 };
             item.Children.Add(new TextBlock
             {
@@ -5999,18 +6003,19 @@ public sealed partial class MainWindow : Window
             panel.Children.Add(item);
         }
 
-        AddSide(L("左", "Left", "左", "왼쪽"), keyPrefix + "Left" + keySuffix, left);
-        AddSide(L("上", "Top", "上", "위쪽"), keyPrefix + "Top" + keySuffix, top);
-        AddSide(L("右", "Right", "右", "오른쪽"), keyPrefix + "Right" + keySuffix, right);
-        AddSide(L("下", "Bottom", "下", "아래쪽"), keyPrefix + "Bottom" + keySuffix, bottom);
+        AddSide(L("左", "Left", "左", "왼쪽"), "Left", left);
+        AddSide(L("上", "Top", "上", "위쪽"), "Top", top);
+        AddSide(L("右", "Right", "右", "오른쪽"), "Right", right);
+        AddSide(L("下", "Bottom", "下", "아래쪽"), "Bottom", bottom);
         return panel;
     }
 
     private FrameworkElement NewTouchScreenShieldRow(LegacyOptions options)
         => MarkSearchTarget(NewSettingRow(
-            L("屏幕边缘免触控区（px）", "Touch-free screen edges (px)", "螢幕邊緣免觸控區（px）", "터치 차단 화면 가장자리(px)"),
-            L("从这里开始的触摸不会传给应用，但手势仍然有效。0 表示关闭。", "Touches starting here never reach apps, but gestures still work. 0 turns an edge off.", "從這裡開始的觸控不會傳給應用程式，但手勢仍然有效。0 表示關閉。", "여기에서 시작한 터치는 앱에 전달되지 않지만 제스처는 계속 작동합니다. 0이면 꺼집니다."),
-            NewEdgeSizeEditor(200, "TouchScreenShield", "", options.TouchScreenShieldLeft, options.TouchScreenShieldTop, options.TouchScreenShieldRight, options.TouchScreenShieldBottom)), "touchscreen-shield");
+            L("屏幕边缘仅滑动区（px）", "Swipe-only screen edges (px)", "螢幕邊緣僅滑動區（px）", "스와이프 전용 화면 가장자리(px)"),
+            L("从这里开始的滑动不会传给应用，点按仍会传递。0 表示关闭。", "Swipes starting here do not reach apps, but taps still do. 0 turns an edge off.", "從這裡開始的滑動不會傳給應用程式，點按仍會傳遞。0 表示關閉。", "여기에서 시작한 스와이프는 앱에 전달되지 않지만 탭은 전달됩니다. 0이면 꺼집니다."),
+            NewEdgeSizeEditor(200, "TouchScreenShield", "", options.TouchScreenShieldLeft, options.TouchScreenShieldTop, options.TouchScreenShieldRight, options.TouchScreenShieldBottom,
+                TaskbarSide.Current())), "touchscreen-shield");
 
     private FrameworkElement NewTouchScreenBlockedAreaRow(LegacyOptions options)
     {

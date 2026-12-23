@@ -3,6 +3,7 @@ using GestureSign.Common.Input;
 using GestureSign.Common.Log;
 using GestureSign.Daemon.Input;
 using GestureSign.Daemon.Native;
+using GestureSign.Foundation.Input;
 using ManagedWinapi.Windows;
 using System;
 using System.Collections.Generic;
@@ -44,7 +45,7 @@ namespace GestureSign.Daemon.Triggers
             var start = e.Points[0][0];
             var bounds = Screen.FromPoint(start).Bounds;
             var scale = Math.Max(1d, DpiHelper.GetScreenDpi(start) / 96d);
-            var zones = TouchScreenEdgeRecognizer.FindZones(bounds, start, scale, Filtration.TouchScreenEdgeShield.Covers(start));
+            var zones = TouchScreenEdgeRecognizer.FindZones(bounds, start, scale, Filtration.TouchScreenEdgeShield.Covers(start), TaskbarSide.Current());
             if (zones.Count == 0)
                 return;
 

@@ -1,5 +1,7 @@
 using System.Drawing;
+using GestureSign.Daemon.Filtration;
 using GestureSign.Daemon.Triggers;
+using GestureSign.Foundation.Input;
 
 var checks = 0;
 void Check(bool value, string name) { if (!value) throw new Exception(name); checks++; }
@@ -68,7 +70,49 @@ string Shielded(params (int, int)[] path)
     return TouchScreenEdgeRecognizer.Recognize(zones, stroke, 1, _ => true);
 }
 Check(Shielded((960, 120), (960, 300)) == "TouchScreenEdge.Top.Down", "inward swipe from deep inside a touch-free area");
-Check(Shielded((1900, 6)) == "TouchScreenEdge.Top", "tap over title-bar buttons counts where touch cannot reach them");
+Check(Shielded((1900, 6)) == null, "a tap on title-bar buttons belongs to them, as the shielded area hands it on");
+
+// The taskbar's side keeps taps and slides but has no inward swipe.
+var inwardSwipes = new Dictionary<string, List<Point>>
+{
+    [TaskbarSide.Top] = Path((960, 0), (960, 200)),
+    [TaskbarSide.Bottom] = Path((960, 1079), (960, 880)),
+    [TaskbarSide.Left] = Path((0, 540), (200, 540)),
+    [TaskbarSide.Right] = Path((1919, 540), (1720, 540))
+};
+foreach (var taskbar in inwardSwipes.Keys)
+foreach (var shielded in new[] { false, true })
+{
+    string Swipe(List<Point> path) => TouchScreenEdgeRecognizer.Recognize(
+        TouchScreenEdgeRecognizer.FindZones(main, path[0], 1, shielded, taskbar), path, 1, _ => true);
+    foreach (var (side, path) in inwardSwipes)
+        Check(Swipe(path) == null == (side == taskbar), $"inward swipe from {side} with the taskbar at {taskbar}");
+    Check(Swipe([inwardSwipes[taskbar][0]]) == "TouchScreenEdge." + taskbar, "tap on the taskbar's side");
+}
+string Side(int left, int top, int right, int bottom) => TaskbarSide.FromBounds(left, top, right, bottom, 0, 0, 1920, 1080);
+Check(Side(0, 1032, 1920, 1080) == TaskbarSide.Bottom && Side(0, 1078, 1920, 1126) == TaskbarSide.Bottom, "taskbar at the bottom, also when hidden");
+Check(Side(0, 0, 1920, 48) == TaskbarSide.Top && Side(0, -46, 1920, 2) == TaskbarSide.Top, "taskbar at the top, also when hidden");
+Check(Side(0, 0, 62, 1080) == TaskbarSide.Left && Side(-60, 0, 2, 1080) == TaskbarSide.Left, "taskbar on the left, also when hidden");
+Check(Side(1858, 0, 1920, 1080) == TaskbarSide.Right && Side(1918, 0, 1980, 1080) == TaskbarSide.Right, "taskbar on the right, also when hidden");
+Check(Side(0, 0, 0, 0) == null, "no visible taskbar");
+
+// Taps in the shielded area are told from swipes for every finger.
+var taps = new TouchTapTracker();
+TouchTap Tap(uint id, int milliseconds, params (int, int)[] path)
+{
+    var points = Path(path);
+    taps.Down(id, points[0], 1000, TouchScreenEdgeRecognizer.MaxTapTravel);
+    foreach (var point in points) taps.Move(id, point);
+    return taps.Up(id, points[^1], 1000 + milliseconds, out _);
+}
+Check(Tap(1, 80, (5, 5)) == TouchTap.Tap && Tap(1, 200, (5, 5), (12, 9)) == TouchTap.Tap, "tap with a little movement");
+Check(Tap(1, 900, (5, 5)) == TouchTap.LongPress, "press and hold");
+Check(Tap(1, 80, (5, 5), (200, 5)) == TouchTap.None && Tap(1, 200, (5, 5), (200, 5), (5, 5)) == TouchTap.None, "a swipe is no tap, even back to its start");
+taps.Down(1, new Point(5, 5), 0, 30); taps.Down(2, new Point(5, 300), 20, 30); taps.Move(1, new Point(90, 5));
+Check(taps.Up(2, new Point(5, 300), 90, out var tapped) == TouchTap.Tap && tapped == new Point(5, 300), "second finger taps while the first one swipes");
+Check(taps.Up(1, new Point(90, 5), 100, out _) == TouchTap.None, "the first finger still swipes");
+taps.Down(1, new Point(5, 5), 0, 30); taps.Cancel(1);
+Check(taps.Up(1, new Point(5, 5), 50, out _) == TouchTap.None && taps.Up(9, new Point(5, 5), 50, out _) == TouchTap.None, "canceled and unknown touches are no taps");
 
 var names = TouchScreenEdgeRecognizer.GestureNames(Enum.GetValues<TouchScreenEdgeRecognizer.Edge>()
     .Select(edge => new TouchScreenEdgeRecognizer.Zone(edge, true, true))).ToList();
